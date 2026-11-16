@@ -68,7 +68,7 @@ Place each file in the project directory as shown, decompressing `.gz` files whe
 
 `sample_metadata.tsv` gives, for each of the 30 libraries, the palm species, soil, group and a flag (`ok`, or `watch` for the three libraries with almost no palm reads: Samples 20, 22 and 30). `AMF_union_descendants.txt` lists the NCBI taxon IDs of the Glomeromycota subtree used to assign hits to AMF. `amf_acc_annotation.tsv` gives the genus, species, organism, protein name and gene names of each UniProt Glomeromycota accession. `Mtruncatula_proteins.fasta` is the *Medicago truncatula* proteome (MtrunA17r5.0); the two toolkit files hold the Medicago proteins of the Mateus et al. (2019) AM-induced gene set and the Delaux et al. (2013) symbiosis toolkit. `confirm.csv` is the WP1 sample sheet (one row per metabarcoding sample). It is used only for Suppl. Fig. 14 (step 50), together with two files kept with WP1: the root qPCR results and the metabarcoding workspace.
 
-### From Zenodo ([Zenodo DOI])
+### From Zenodo (https://doi.org/10.5281/zenodo.24277619)
 
 | File | Place at |
 |---|---|

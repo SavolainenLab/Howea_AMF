@@ -1,5 +1,7 @@
 # Sympatric palms rewire their partnership with mycorrhizal fungi
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24277188.svg)](https://doi.org/10.5281/zenodo.24277188)
+
 This repository contains the bioinformatic pipelines, R analysis scripts and processed data supporting the manuscript:
 
 > Balducci, M. G., Lee, S.-J., Brook, T. S., Macleod, K., Butlin, R., Bidartondo, M., Turnbull, C. G. N., Sanders, I., Hutton, I. J. & Savolainen, V. (2026). Sympatric palms rewire their partnership with mycorrhizal fungi. [journal, volume, DOI]
@@ -83,7 +85,7 @@ The WP2 command-line tools were run as HPC modules; versions are listed above. T
 
 - Raw reads: metabarcoding (WP1), [SRA/ENA accession]; RNA-seq (WP2), [SRA/ENA accession].
 - Processed data: in each part's `data/` folder.
-- `uniprot_glomeromycota.fasta.gz` (UniProt Glomeromycota proteins used by WP2) is too large for GitHub and is in the archived release: [Zenodo DOI].
+- `uniprot_glomeromycota.fasta.gz` (UniProt Glomeromycota proteins used by WP2) is too large for GitHub and is archived separately on Zenodo: https://doi.org/10.5281/zenodo.24277619.
 - The WP2 hybrid analysis (step 50) also uses two WP1 files, `WP1_metabarcoding/data/root_qPCR_reads_abund.xlsx` and `WP1_metabarcoding/data/LSUgated_setup.RData`; they are kept once, in WP1.
 
 **Running the code**
@@ -103,6 +105,6 @@ The WP2 command-line tools were run as HPC modules; versions are listed above. T
 
 ## 4. Citation and licence
 
-**Citation:** if you use the code or data in this repository, please cite the paper above and the archived release ([Zenodo DOI]).
+**Citation:** if you use the code or data in this repository, please cite the paper above and the archived release: Balducci, M. G. et al. (2026). Code and data for: Sympatric palms rewire their partnership with mycorrhizal fungi. Zenodo. https://doi.org/10.5281/zenodo.24277188
 
 **Licence:** code, MIT Licence (see [`LICENSE`](LICENSE)); data, CC-BY 4.0.

@@ -1,0 +1,3 @@
+# Data files are not code: keep them out of GitHub's language statistics
+*.uc -linguist-detectable
+**/data/** linguist-vendored

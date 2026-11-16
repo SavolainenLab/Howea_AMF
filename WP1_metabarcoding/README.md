@@ -32,8 +32,8 @@ Bioinformatic pipeline and R analysis for the metabarcoding of arbuscular mycorr
 Clone the repository:
 
 ```
-git clone [repository URL]
-cd [repository]/WP1_metabarcoding
+git clone https://github.com/SavolainenLab/Howea_AMF.git
+cd Howea_AMF/WP1_metabarcoding
 ```
 
 Create the conda environments (pipeline only):
@@ -79,7 +79,7 @@ Typical install time is under 30 minutes.
 |---|---|---|
 | H1a–H1c | `WP1_06_H1a_H1c_analyses.R` | Figs 1d–f, 2 and 3; Supplementary Figs 1–5; Supplementary Tables 2–5 |
 
-Set the working directory to this folder (`setwd("path/to/repository/WP1_metabarcoding")`) and run the script; it reads its inputs from `data/`. It runs in a few minutes on a laptop.
+Set the working directory to this folder (`setwd("path/to/Howea_AMF/WP1_metabarcoding")`) and run the script; it reads its inputs from `data/`. It runs in a few minutes on a laptop.
 
 ## 4. Citation and licence
 

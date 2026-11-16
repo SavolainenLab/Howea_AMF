@@ -1,0 +1,36 @@
+cff-version: 1.2.0
+message: "If you use this code or data, please cite the paper and this archived release."
+type: software
+title: "Code and data for: Sympatric palms rewire their partnership with mycorrhizal fungi"
+version: 1.0.0
+license: MIT
+repository-code: "https://github.com/SavolainenLab/Howea_AMF"
+authors:
+  - family-names: Balducci
+    given-names: Marco G.
+    affiliation: Imperial College London
+  - family-names: Lee
+    given-names: S.-J.
+  - family-names: Brook
+    given-names: T. S.
+  - family-names: Macleod
+    given-names: K.
+  - family-names: Butlin
+    given-names: R.
+  - family-names: Bidartondo
+    given-names: M.
+  - family-names: Turnbull
+    given-names: C. G. N.
+  - family-names: Sanders
+    given-names: I.
+  - family-names: Hutton
+    given-names: I. J.
+  - family-names: Savolainen
+    given-names: V.
+    affiliation: Imperial College London
+keywords:
+  - arbuscular mycorrhizal fungi
+  - Howea
+  - sympatric speciation
+  - metabarcoding
+  - dual RNA-seq

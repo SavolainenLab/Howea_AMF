@@ -78,7 +78,7 @@ The 599,732 UniProt Glomeromycota protein sequences (used in steps 17 and 19).
 
 ### Not distributed here
 
-- **Raw reads**: [ENA/SRA accession].
+- **Raw reads**: NCBI BioProject [PRJNA1562722](https://www.ncbi.nlm.nih.gov/bioproject/PRJNA1562722).
 - **Reference transcriptome** (`transcriptome_MBE/final_transcriptome.fasta`) and **draft genome** (`transcriptome_MBE/howea_forsteriana.min500.fasta.masked`, used only as the Salmon decoy): [citation].
 - **DIAMOND database** (step 02): `Uniprot_AMF_with_decoy2.fasta`, 599,732 UniProt Glomeromycota proteins plus 13,488,456 UniRef90 clusters as decoys, with `uniprot_acc2taxid.map` and the NCBI Taxonomy dump (`nodes.dmp`, `names.dmp`) downloaded on 3 March 2026. UniProt/UniRef release: [release].
 - **eggNOG database** 5.0.2 (`meta_plant_genome/eggnog_db/`).

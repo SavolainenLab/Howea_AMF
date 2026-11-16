@@ -83,7 +83,7 @@ The WP2 command-line tools were run as HPC modules; versions are listed above. T
 
 **Data**
 
-- Raw reads: metabarcoding (WP1), [SRA/ENA accession]; RNA-seq (WP2), [SRA/ENA accession].
+- Raw reads (WP1 metabarcoding and WP2 RNA-seq): NCBI BioProject [PRJNA1562722](https://www.ncbi.nlm.nih.gov/bioproject/PRJNA1562722).
 - Processed data: in each part's `data/` folder.
 - `uniprot_glomeromycota.fasta.gz` (UniProt Glomeromycota proteins used by WP2) is too large for GitHub and is archived separately on Zenodo: https://doi.org/10.5281/zenodo.24277619.
 - The WP2 hybrid analysis (step 50) also uses two WP1 files, `WP1_metabarcoding/data/root_qPCR_reads_abund.xlsx` and `WP1_metabarcoding/data/LSUgated_setup.RData`; they are kept once, in WP1.

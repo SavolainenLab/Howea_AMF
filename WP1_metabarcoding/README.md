@@ -59,7 +59,7 @@ Typical install time is under 30 minutes.
 
 **Data**
 
-- Raw HiFi reads: _[SRA/ENA accession]_.
+- Raw HiFi reads: NCBI BioProject [PRJNA1562722](https://www.ncbi.nlm.nih.gov/bioproject/PRJNA1562722).
 - Processed inputs and the final analysis workspace (`LSUgated_setup.RData`): in `data/`.
 
 **Pipeline** (`pipeline/`; run in order; HPC paths are relative to `$HOME/WP1`)

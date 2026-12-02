@@ -8,7 +8,7 @@ Code for the dual RNA-seq analyses (palm and arbuscular mycorrhizal fungi, AMF).
 |---|---|---|
 | `WP2_01_upstream_pipeline.sh` | 01–08 | Read trimming, alignment to the *Howea forsteriana* transcriptome, DIAMOND assignment of the non-palm reads to AMF |
 | `WP2_02_count_matrices.sh` | 09–21 | AMF and palm count matrices, the filtered palm DESeq2 object, symbiosis-toolkit orthologue search, palm and AMF eggNOG annotation, AMF orthologous-group map |
-| `WP2_03_analysis.R` | 22–57 | Every analysis, figure and table in the paper |
+| `WP2_03_analysis.R` | 22–57 (with 43b–43d) | Every analysis, figure and table in the paper |
 | `data/` | | Small input files (see below) |
 
 Run everything from a project directory on the HPC; the paths below are relative to it.
@@ -42,7 +42,8 @@ All jobs ran on the Imperial College London HPC (PBS Pro). Shell steps are PBS j
 | Suppl. Table 12 — transgressive expression | 52 |
 | Differential expression, palm and AMF; permutation null | 22–24 |
 | Symbiosis toolkit, gene level (species, soil) | 25–29 |
-| Palm–AMF correlations; re-pairing null | 41–44 |
+| Palm–AMF correlations | 41–44 |
+| Co-expression tests against chance (Supplementary Note 9): number of pairs, the 206 × 176 block in *H. belmoreana*, all-pairs distributions | 43b–43d |
 
 ## Input data
 

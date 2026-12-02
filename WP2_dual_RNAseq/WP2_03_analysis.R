@@ -60,7 +60,10 @@
 #     40  AMF reads, accessions and orthologous groups per palm gene (Suppl. Fig. 10)
 #     41  correlation matrices per group (H2c)
 #     42  per-pair Pearson correlation with BH; the 306 pairs
-#     43  the pairs in each parent group; re-pairing null
+#     43  the pairs in each parent group
+#     43b test of the number of pairs against library re-pairings
+#     43c the 206 x 176 block in H. belmoreana against random sets
+#     43d all-pairs |r| distributions, H. forsteriana vs H. belmoreana
 #     44  per-group correlations of the 306 pairs
 #     45  correlograms of the 306 pairs (Fig. 5)
 #     46  supplementary table of the pairs (Suppl. Table 10)
@@ -108,6 +111,7 @@
 #   - 172_inputs/ (shared inputs), 271_amf_share/
 #   - 320_palm_pca_h2a/
 #   - 197_matrices_t25/, 199_perpair_t25/, 200_nested_subset/, 256_pair_figures/,
+#     364_roger_published_rule/, 367_roger_block_in_hb/, 363_distributions_exact/,
 #     282_correlogram_three/, 346_supp_table/, 312_cog_fisher/
 #   - 292_rna_genotypes/, 326_triangle_hybrids/, 295_amf_share_hybrids/,
 #     329_h3b_inheritance/, 319_toolkit_hybrids/, 330_h3b_amf_outside_parents/,
@@ -2501,12 +2505,11 @@ say(""); say("Wrote %s/", OUT)
 # values computed within the group, Pearson r per pair, median |r| per group.
 # The pairs were selected in H. forsteriana, so any H. forsteriana vs
 # H. belmoreana difference is partly expected from selection alone. The
-# re-pairing null measures how much: 1,000 sets of 306 pairs formed by randomly
-# re-pairing the same 206 palm transcripts and 176 AMF accessions, comparing
-# the difference in median |r| between H. forsteriana and H. belmoreana on
-# volcanic soil (one-tailed, P = (k + 1)/(N + 1); observed 0.553, null median
-# 0.311, P = 0.001). Writes subset_across_groups.tsv, read by 44, 47 and the
-# H3 analyses.
+# re-pairing null at the end of this step (1,000 sets of 306 pairs formed by
+# randomly re-pairing the same 206 palm transcripts and 176 AMF accessions;
+# selection_gap_null.tsv) is not reported in the paper; the tests reported
+# are in 43b-43d. Writes subset_across_groups.tsv, read by 43b, 43c, 44, 47
+# and the H3 analyses.
 
 suppressMessages({
   library(data.table)
@@ -2688,6 +2691,371 @@ tx <- res[, .(pairs = .N, accessions = uniqueN(amf),
 fwrite(tx, file.path(OUT, "genus_across_groups.tsv"), sep = "\t")
 say(""); say("Genus makeup and median |r| per group:")
 print(tx)
+
+say(""); say("Wrote %s/", OUT)
+
+
+# ==============================================================================
+# 43b_coexpression_count_test.R
+# (HPC: 364_roger_published_rule.R)
+# ==============================================================================
+# Are 306 pairs more than expected by chance? The selection in 42 is repeated
+# on the 13 H. forsteriana libraries after randomly re-pairing the AMF
+# libraries with the palm libraries, 1,000 times (same matrices, same
+# z-scores, same BH rule, applied through a histogram of |r| with 200,000
+# bins). The observed selection is run through the same code first and
+# returns the same 306 pairs. P = (k + 1)/(N + 1), k = permutations with at
+# least as many significant pairs as observed. Result: 945 of 1,000
+# permutations returned no significant pair, the maximum was six, P = 0.001.
+# Each permuted set is also followed into H. belmoreana (VST and CLR within
+# that group, as in 43); those comparisons are written out but not reported.
+
+suppressMessages({
+  library(data.table)
+  library(matrixStats)
+  library(DESeq2)
+})
+
+OUT <- "364_roger_published_rule"; dir.create(OUT, showWarnings = FALSE)
+NPERM <- as.integer(Sys.getenv("NPERM", "1000"))
+ALPHA <- 0.05
+NBIN  <- 200000L
+
+say <- function(...) cat(sprintf(...), "\n", sep = "")
+clr <- function(M, d = 0.5) { L <- log(M + d); sweep(L, 2, colMeans(L), "-") }
+
+inp <- readRDS("172_inputs/inputs.rds")
+amf <- inp$amf; ss <- inp$sample_sets
+dds <- readRDS("136_DE_canonical/dds_palm_LRT.rds")
+palm_cnt <- counts(dds, normalized = FALSE)
+palm_cd  <- as.data.frame(colData(dds))
+res <- fread("200_nested_subset/subset_across_groups.tsv",
+             colClasses = list(character = c("palm", "amf")))
+
+set.seed(1L)
+
+zrows <- function(M) {
+  mu <- rowMeans(M); sd <- rowSds(M); sd[sd == 0] <- NA_real_
+  (M - mu) / sd
+}
+p_from_r <- function(r, n) {
+  r <- pmin(pmax(r, -0.9999999), 0.9999999)
+  2 * pt(abs(r * sqrt((n - 2) / (1 - r^2))), df = n - 2, lower.tail = FALSE)
+}
+
+m <- readRDS("197_matrices_t25/matrices_soil_pooled.rds")
+n <- length(m$samples); denom <- n - 1
+Pz <- zrows(m$palm);    Pz <- Pz[!is.na(Pz[, 1]), , drop = FALSE]
+Qz <- zrows(m$amf_acc); Qz <- Qz[!is.na(Qz[, 1]), , drop = FALSE]
+mtot <- as.numeric(nrow(Pz)) * nrow(Qz)
+say(""); say("selection matrices: %d palm x %d AMF = %s tests | n = %d",
+             nrow(Pz), nrow(Qz), format(mtot, big.mark = ","), n)
+
+edges <- (seq_len(NBIN) - 1L) / NBIN
+pe    <- p_from_r(edges, n)
+
+## the rule of 42: histogram of |r|, lowest edge with p(edge) <= count * alpha / m
+select_pairs <- function(Q) {
+  R <- tcrossprod(Pz, Q) / denom
+  a <- abs(R); a[!is.finite(a)] <- NA_real_
+  idx <- as.integer(pmin(floor(a * NBIN) + 1L, NBIN))
+  h <- tabulate(idx[!is.na(idx)], nbins = NBIN)
+  rm(idx)
+  cum <- rev(cumsum(rev(h)))
+  ok  <- which(pe <= cum * ALPHA / mtot)
+  if (!length(ok)) return(list(crit = Inf, pairs = NULL))
+  crit <- edges[min(ok)]
+  w <- which(a >= crit)
+  list(crit = crit,
+       pairs = data.table(palm = rownames(Pz)[((w - 1L) %% nrow(R)) + 1L],
+                          amf  = rownames(Q)[((w - 1L) %/% nrow(R)) + 1L],
+                          r    = R[w]))
+}
+
+## H. belmoreana values, built as in 43
+s_bv <- ss[["bel_vol"]]
+d2 <- DESeqDataSetFromMatrix(palm_cnt[, s_bv, drop = FALSE],
+                             colData = palm_cd[s_bv, , drop = FALSE], design = ~ 1)
+P_bv <- assay(varianceStabilizingTransformation(estimateSizeFactors(d2), blind = TRUE))
+Q_bv <- clr(amf[, s_bv, drop = FALSE])
+
+med_bv <- function(pairs) {
+  r <- vapply(seq_len(nrow(pairs)), function(i) {
+    p <- pairs$palm[i]; a <- pairs$amf[i]
+    if (!(p %in% rownames(P_bv)) || !(a %in% rownames(Q_bv))) return(NA_real_)
+    x <- P_bv[p, ]; y <- Q_bv[a, ]
+    if (sd(x) == 0 || sd(y) == 0) return(NA_real_)
+    suppressWarnings(cor(x, y))
+  }, numeric(1))
+  median(abs(r), na.rm = TRUE)
+}
+
+## ---- observed, through the same code path ---------------------------------
+obs <- select_pairs(Qz)
+n_obs <- nrow(obs$pairs)
+same <- nrow(merge(obs$pairs[, .(palm = as.character(palm), amf)],
+                   res[, .(palm = as.character(palm), amf)], by = c("palm", "amf")))
+say(""); say("OBSERVED: %d significant pairs, critical |r| = %.6f  [published: 306]",
+             n_obs, obs$crit)
+say("  of these, %d are among the published 306", same)
+obs_hf <- median(abs(obs$pairs$r)); obs_bv <- med_bv(obs$pairs)
+say("  median |r|: selection %.3f | H. belmoreana %.3f | gap %+.3f",
+    obs_hf, obs_bv, obs_hf - obs_bv)
+
+## ---- permutations ----------------------------------------------------------
+perm <- rbindlist(lapply(seq_len(NPERM), function(k) {
+  Qp <- Qz[, sample(ncol(Qz)), drop = FALSE]
+  s <- select_pairs(Qp)
+  if (is.null(s$pairs) || !nrow(s$pairs))
+    return(data.table(perm = k, n_sig = 0L, crit = NA_real_,
+                      med_sel = NA_real_, med_bv = NA_real_))
+  data.table(perm = k, n_sig = nrow(s$pairs), crit = s$crit,
+             med_sel = median(abs(s$pairs$r)), med_bv = med_bv(s$pairs))
+}))
+perm[, gap := med_sel - med_bv]
+ok <- perm[n_sig > 0]
+
+say(""); say("=== %d permutations ===", NPERM)
+say("  permutations with no significant pair : %d of %d",
+    sum(perm$n_sig == 0), NPERM)
+say("  significant pairs per permutation     : median %.0f | 95th %.0f | max %.0f",
+    median(perm$n_sig), quantile(perm$n_sig, .95), max(perm$n_sig))
+say("  p (observed count exceeds permuted)   : %.4f",
+    (sum(perm$n_sig >= n_obs) + 1) / (NPERM + 1))
+if (nrow(ok)) {
+  say("  permutations with a set to follow     : %d", nrow(ok))
+  say("  their median |r| in H. belmoreana     : %.3f (range %.3f to %.3f)",
+      median(ok$med_bv, na.rm = TRUE), min(ok$med_bv, na.rm = TRUE),
+      max(ok$med_bv, na.rm = TRUE))
+  say("  their gap                             : %+.3f", median(ok$gap, na.rm = TRUE))
+  say("  p (observed gap exceeds permuted)     : %.4f",
+      (sum(ok$gap >= (obs_hf - obs_bv), na.rm = TRUE) + 1) / (nrow(ok) + 1))
+  say("  p (observed Hb median below permuted) : %.4f",
+      (sum(ok$med_bv <= obs_bv, na.rm = TRUE) + 1) / (nrow(ok) + 1))
+}
+fwrite(perm, file.path(OUT, "permutation_results.tsv"), sep = "\t")
+fwrite(obs$pairs, file.path(OUT, "observed_pairs.tsv"), sep = "\t")
+say(""); say("Wrote %s/", OUT)
+
+
+# ==============================================================================
+# 43c_coexpression_block_in_hb.R
+# (HPC: 367_roger_block_in_hb.R)
+# ==============================================================================
+# Are the same transcripts and accessions also co-expressed in H. belmoreana?
+# Observed: mean |r| in the six H. belmoreana volcanic libraries over all
+# 206 x 176 = 36,256 pairs between the 206 palm transcripts and 176 AMF
+# accessions of the 306 pairs. Expected: 1,000 random sets of 206 palm
+# transcripts and 176 AMF accessions drawn from those tested in
+# H. forsteriana (the selection matrices of 42), mean |r| over each full block
+# in H. belmoreana. One-tailed, P = (k + 1)/(N + 1). Result: observed 0.411;
+# random sets mean 0.399 (2.5th-97.5th percentile 0.387-0.412); 28 of 1,000
+# at or above the observed value, P = 0.029. The mean of each random set is
+# written to random_sets.tsv.
+
+suppressMessages({
+  library(data.table)
+  library(matrixStats)
+  library(DESeq2)
+})
+
+OUT <- "367_roger_block_in_hb"; dir.create(OUT, showWarnings = FALSE)
+NSET <- 1000L
+
+say <- function(...) cat(sprintf(...), "\n", sep = "")
+clr <- function(M, d = 0.5) { L <- log(M + d); sweep(L, 2, colMeans(L), "-") }
+
+inp <- readRDS("172_inputs/inputs.rds")
+amf <- inp$amf; ss <- inp$sample_sets
+dds <- readRDS("136_DE_canonical/dds_palm_LRT.rds")
+palm_cnt <- counts(dds, normalized = FALSE)
+palm_cd  <- as.data.frame(colData(dds))
+res <- fread("200_nested_subset/subset_across_groups.tsv",
+             colClasses = list(character = c("palm", "amf")))
+
+set.seed(1L)
+
+m <- readRDS("197_matrices_t25/matrices_soil_pooled.rds")
+varying <- function(M) { s <- rowSds(M); rownames(M)[!is.na(s) & s > 0] }
+pool_p <- varying(m$palm); pool_a <- varying(m$amf_acc)
+nP <- length(pool_p); nA <- length(pool_a)
+say(""); say("pool: %d palm x %d AMF", nP, nA)
+
+s_bv <- ss[["bel_vol"]]
+d2 <- DESeqDataSetFromMatrix(palm_cnt[, s_bv, drop = FALSE],
+                             colData = palm_cd[s_bv, , drop = FALSE], design = ~ 1)
+P_bv <- assay(varianceStabilizingTransformation(estimateSizeFactors(d2), blind = TRUE))
+Q_bv <- clr(amf[, s_bv, drop = FALSE])
+zfull <- function(M, ids) {
+  Z <- matrix(NA_real_, length(ids), ncol(M), dimnames = list(ids, colnames(M)))
+  ok <- ids %in% rownames(M)
+  X <- as.matrix(M[ids[ok], , drop = FALSE])
+  mu <- rowMeans(X); sd <- rowSds(X); sd[sd == 0] <- NA_real_
+  Z[ok, ] <- (X - mu) / sd
+  Z
+}
+A <- abs(tcrossprod(zfull(P_bv, pool_p), zfull(Q_bv, pool_a)) / (length(s_bv) - 1))
+say("H. belmoreana libraries: %d", length(s_bv))
+say("all pairs in the pool, H. belmoreana: mean |r| %.4f", mean(A, na.rm = TRUE))
+
+## ---- observed: the 206 x 176 block ------------------------------------------
+up <- unique(as.character(res$palm)); ua <- unique(as.character(res$amf))
+ip <- match(up, pool_p); ja <- match(ua, pool_a)
+say(""); say("OBSERVED: %d palm genes x %d AM accessions = %s pairs",
+             length(up), length(ua), format(length(up) * length(ua), big.mark = ","))
+say("  found in the pool: %d palm, %d AM", sum(!is.na(ip)), sum(!is.na(ja)))
+blk <- A[ip, ja]
+o_mean <- mean(blk, na.rm = TRUE)
+say("  pairs with a value in H. belmoreana: %s", format(sum(!is.na(blk)), big.mark = ","))
+say("  mean |r| in H. belmoreana: %.4f", o_mean)
+
+## ---- expected: 1,000 random sets of 206 palm genes and 176 AM accessions ----
+null <- vapply(seq_len(NSET), function(k)
+  mean(A[sample.int(nP, length(up)), sample.int(nA, length(ua))], na.rm = TRUE),
+  numeric(1))
+
+say(""); say("=== %d random sets of %d palm genes and %d AM accessions ===",
+             NSET, length(up), length(ua))
+say("  random sets, mean |r| in H. belmoreana: mean %.4f | median %.4f",
+    mean(null), median(null))
+say("  random sets, range: 2.5th %.4f | 95th %.4f | 97.5th %.4f | min %.4f | max %.4f",
+    quantile(null, .025), quantile(null, .95), quantile(null, .975),
+    min(null), max(null))
+say("  observed mean |r|: %.4f", o_mean)
+say("  random sets >= observed: %d of %d", sum(null >= o_mean), NSET)
+say("  P (observed greater than expected by chance) = %.4f",
+    (sum(null >= o_mean) + 1) / (NSET + 1))
+
+fwrite(data.table(set = seq_len(NSET), mean_abs_r_bel_vol = null),
+       file.path(OUT, "random_sets.tsv"), sep = "\t")
+say(""); say("Wrote %s/", OUT)
+
+
+# ==============================================================================
+# 43d_coexpression_distributions.R
+# (HPC: 363_distributions_exact.R)
+# ==============================================================================
+# Correlations calculated in H. forsteriana and in H. belmoreana on volcanic
+# soil (six libraries each) for every pair between the species-DE palm
+# transcripts and the AMF accessions with more than 25 reads in every library
+# of both species, the same features in both. The two distributions of |r|
+# are compared by their quantiles and a Kolmogorov-Smirnov test. Result:
+# median |r| 0.391 and 0.377, 95th percentiles 0.850 and 0.834,
+# D = 0.019 (significant only because of the very large number of pairs).
+# Writes quantiles.tsv, tail_fractions.tsv and distributions.pdf (cumulative
+# curves and the upper tail).
+
+suppressMessages({
+  library(data.table)
+  library(matrixStats)
+  library(DESeq2)
+})
+
+OUT <- "363_distributions_exact"; dir.create(OUT, showWarnings = FALSE)
+
+say <- function(...) cat(sprintf(...), "\n", sep = "")
+clr <- function(M, d = 0.5) { L <- log(M + d); sweep(L, 2, colMeans(L), "-") }
+
+inp <- readRDS("172_inputs/inputs.rds")
+amf <- inp$amf; ss <- inp$sample_sets
+dds <- readRDS("136_DE_canonical/dds_palm_LRT.rds")
+palm_cnt <- counts(dds, normalized = FALSE)
+palm_cd  <- as.data.frame(colData(dds))
+
+s_fv <- ss[["for_vol"]]; s_bv <- ss[["bel_vol"]]
+say(""); say("H. forsteriana volcanic: %d libraries | H. belmoreana volcanic: %d",
+             length(s_fv), length(s_bv))
+
+## one feature set, applied identically to both species
+palm_de <- inp$palm_de
+vary <- function(s) { m <- palm_cnt[palm_de, s, drop = FALSE]
+                      palm_de[rowMaxs(m) > rowMins(m)] }
+amf_ok <- function(s) { A <- amf[, s, drop = FALSE]
+                        rownames(A)[rowMins(A) > 25 & rowMaxs(A) > rowMins(A)] }
+palm_keep <- intersect(vary(s_fv), vary(s_bv))
+amf_keep  <- intersect(amf_ok(s_fv), amf_ok(s_bv))
+
+vst_of <- function(s) {
+  d <- DESeqDataSetFromMatrix(palm_cnt[, s, drop = FALSE],
+                              colData = palm_cd[s, , drop = FALSE], design = ~ 1)
+  assay(varianceStabilizingTransformation(estimateSizeFactors(d), blind = TRUE))
+}
+zrow <- function(M) { Z <- t(scale(t(M))); Z[!is.na(Z[, 1]), , drop = FALSE] }
+
+all_r <- function(s) {
+  P <- vst_of(s); Q <- clr(amf[, s, drop = FALSE])
+  pk <- intersect(palm_keep, rownames(P)); ak <- intersect(amf_keep, rownames(Q))
+  as.numeric(tcrossprod(zrow(P[pk, , drop = FALSE]),
+                        zrow(Q[ak, , drop = FALSE])) / (length(s) - 1))
+}
+r_fv <- all_r(s_fv); r_bv <- all_r(s_bv)
+say("pairs compared: %s in each species",
+    format(length(r_fv), big.mark = ","))
+
+qs <- c(.5, .75, .9, .95, .99, .999, .9999, 1)
+say(""); say("=== distribution of |r| ===")
+say("  quantile   H. forsteriana   H. belmoreana")
+for (i in seq_along(qs))
+  say("  %-8s   %14.4f   %13.4f", sprintf("%.4g", qs[i]),
+      quantile(abs(r_fv), qs[i]), quantile(abs(r_bv), qs[i]))
+say("")
+say("  mean |r|   %14.4f   %13.4f", mean(abs(r_fv)), mean(abs(r_bv)))
+say("  median |r| %14.4f   %13.4f", median(abs(r_fv)), median(abs(r_bv)))
+say("")
+TH <- c(0.8, 0.9, 0.95, 0.99, 0.999)
+for (t in TH)
+  say("  fraction |r| >= %-5.3f  %12.3e   %12.3e", t,
+      mean(abs(r_fv) >= t), mean(abs(r_bv) >= t))
+
+say(""); say("=== Kolmogorov-Smirnov test on the two distributions ===")
+kt <- suppressWarnings(ks.test(abs(r_fv), abs(r_bv)))
+say("  D = %.4f, p = %.3g", kt$statistic, kt$p.value)
+
+fwrite(data.table(quantile = qs,
+                  H_forsteriana = quantile(abs(r_fv), qs),
+                  H_belmoreana  = quantile(abs(r_bv), qs)),
+       file.path(OUT, "quantiles.tsv"), sep = "\t")
+fwrite(data.table(threshold = TH,
+                  frac_H_forsteriana = vapply(TH, function(t) mean(abs(r_fv) >= t), 0),
+                  frac_H_belmoreana  = vapply(TH, function(t) mean(abs(r_bv) >= t), 0)),
+       file.path(OUT, "tail_fractions.tsv"), sep = "\t")
+
+## ---- figure: cumulative curves, and the upper tail enlarged ----------------
+br  <- seq(0, 1, length.out = 1001)
+cdf <- function(r) cumsum(hist(pmin(abs(r), 1), breaks = br,
+                               plot = FALSE)$counts) / length(r)
+c_fv <- cdf(r_fv); c_bv <- cdf(r_bv)
+xu <- br[-1]; xl <- br[-length(br)]
+sv_fv <- 1 - c(0, c_fv[-length(c_fv)])
+sv_bv <- 1 - c(0, c_bv[-length(c_bv)])
+q95 <- c(quantile(abs(r_fv), .95), quantile(abs(r_bv), .95))
+col_f <- "#0F7BA2"; col_b <- "#8C2155"
+
+draw <- function() {
+  par(mfrow = c(1, 2), mar = c(4.3, 5.8, 2.6, 1), las = 1)
+  plot(xu, c_fv, type = "l", lwd = 2, col = col_f, xlim = c(0, 1), ylim = c(0, 1),
+       xlab = "Absolute correlation |r|", ylab = "Cumulative proportion of pairs",
+       main = "a  All pairs", adj = 0)
+  lines(xu, c_bv, lwd = 2, col = col_b)
+  abline(h = 0.95, lty = 3, col = "grey50")
+  segments(q95, 0, q95, 0.95, lty = 3, col = c(col_f, col_b))
+  text(0.02, 0.97, "95th percentile", adj = 0, cex = 0.8, col = "grey30")
+  legend("bottomright", bty = "n", lwd = 2, col = c(col_f, col_b), cex = 0.85,
+         legend = c(sprintf("H. forsteriana (median %.2f, 95th %.2f)",
+                            median(abs(r_fv)), q95[1]),
+                    sprintf("H. belmoreana (median %.2f, 95th %.2f)",
+                            median(abs(r_bv)), q95[2])))
+  ok <- xl >= 0.8 & sv_fv > 0 & sv_bv > 0
+  plot(xl[ok], sv_fv[ok], type = "l", lwd = 2, col = col_f, log = "y",
+       ylim = range(c(sv_fv[ok], sv_bv[ok])),
+       xlab = "Absolute correlation |r|", ylab = "",
+       main = "b  Upper tail", adj = 0)
+  title(ylab = "Proportion of pairs at or above |r|", line = 4.4)
+  lines(xl[ok], sv_bv[ok], lwd = 2, col = col_b)
+  legend("bottomleft", bty = "n", cex = 0.85,
+         legend = sprintf("Kolmogorov-Smirnov D = %.3f", kt$statistic))
+}
+pdf(file.path(OUT, "distributions.pdf"), width = 10, height = 4.6); draw(); dev.off()
 
 say(""); say("Wrote %s/", OUT)
 

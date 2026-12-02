@@ -3356,8 +3356,8 @@ say(""); say("Wrote %s/", OUT)
 # (HPC: 346_supp_table_pairs.R)
 # ==============================================================================
 # Supplementary table of the 306 coupled pairs: both partners identified, the
-# AMF accession's genus, species, protein and locus, and the correlation in
-# each parent group. Also prints the numbers quoted in the text: pairs
+# AMF accession's genus, species, protein and locus, the annotation of its
+# orthologous group, and the correlation in each parent group. Also prints the numbers quoted in the text: pairs
 # negatively correlated in H. forsteriana (155), and the correlated AMF
 # accessions annotated through their orthologous group (114, from 12 genera,
 # 91 distinct annotations).
@@ -3426,6 +3426,17 @@ cat(sprintf("correlated AMF accessions: %d (%d genera); with an orthologous grou
             nrow(lab), uniqueN(lab$genus), sum(!is.na(lab$og)), nrow(named),
             uniqueN(named$genus), uniqueN(named$amf_fn)))
 fwrite(lab, file.path(OUT, "amf_annotation_by_og.tsv"), sep = "\t")
+
+# add the orthologous-group annotation to the supplementary table, so the
+# numbers above can be counted from it
+wide <- merge(wide, lab[, .(amf, amf_function_og = amf_fn)], by = "amf", all.x = TRUE)
+setcolorder(wide, c("palm", "amf", "genus", "amf_species", "amf_protein",
+                    "amf_function_og"))
+setorder(wide, -r_Hf_volcanic)
+fwrite(wide, file.path(OUT, "TableSx_coupled_pairs.tsv"), sep = "\t")
+cat(sprintf("table rewritten with amf_function_og: %d accessions annotated, %d distinct\n",
+            uniqueN(wide[!is.na(amf_function_og), amf]),
+            uniqueN(wide$amf_function_og, na.rm = TRUE)))
 
 
 # ==============================================================================

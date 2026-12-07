@@ -989,7 +989,8 @@ cat(sprintf("  lost     in calcarenite soil (>=3): %d/%d (%.0f%%)\n",
             sum(d_cs[los]>=3), length(los), 100*mean(d_cs[los]>=3)))
 cat("\n=> Loss tracks the soil pool: retained VTs are present in calcarenite soil,\n")
 cat("   lost VTs are absent from it. The turnover is soil-pool depletion, not\n")
-cat("   root-level exclusion of available fungi, nor a new set of AMF (H1c refuted).\n")
+cat("   root-level exclusion of available fungi, nor a new set of AMF (H1c\n")
+cat("   supported in part: the communities differ, by loss of VTs).\n")
 
 # phylogenetic signal in loss
 for (pkg in c("ape","adephylo","phylobase"))

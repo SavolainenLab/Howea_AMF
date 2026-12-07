@@ -124,7 +124,7 @@ source("analysis/WP1_06_H1a_H1c_analyses.R")
 
 | Item | Script |
 |---|---|
-| Fig. 1a | drawn in QGIS; no script |
+| Fig. 1a–c | photographs (Ian Hutton); no script |
 | Figs 1d–f, 2 and 3; Supplementary Figs 1, 2 and 15–18; Supplementary Tables 6 and 9–11 | `WP1_metabarcoding/analysis/WP1_06_H1a_H1c_analyses.R` |
 | Supplementary Fig. 11 (site map) | `WP1_metabarcoding/analysis/WP1_07_site_map.R` |
 | Supplementary Table 4 (ASVs and virtual taxa) | ASV rows: `WP1_metabarcoding/pipeline/WP1_05_feature_table_workspace.sh` (step 05i); VT columns: `WP1_06_H1a_H1c_analyses.R` (section 4) |

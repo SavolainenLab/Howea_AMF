@@ -51,7 +51,7 @@
 #   Software: R 4.4.2 (dplyr, ggplot2, patchwork, vegan, permute, ggrepel, readxl,
 #   ape, phytools, adephylo, phylobase, ALDEx2).
 #
-#   Fig. 1a was drawn in QGIS and has no script. The site map (Supplementary
+#   Fig. 1a-c are photographs and have no script. The site map (Supplementary
 #   Fig. 11) is drawn by WP1_07_site_map.R. Hybrid colonisation and richness
 #   (Supplementary Fig. 7) are in WP2_03_analysis.R, step 50.
 #

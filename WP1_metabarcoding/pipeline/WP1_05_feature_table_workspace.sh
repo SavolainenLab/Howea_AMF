@@ -4,8 +4,8 @@
 # SCRIPTS FOR THE AMF METABARCODING ANALYSES IN BALDUCCI ET AL. (2026)
 #
 #
-# Article title: Sympatric palms rewire their partnership with mycorrhizal
-#                fungi
+# Article title: The role of mycorrhizal fungi in sympatric speciation in
+#                plants
 #
 # Authors (scripts): Marco G. Balducci
 #
@@ -50,9 +50,9 @@
 #     05d  [Mac] VT rule, LVTs, feature tables -> LSUgated_setup.RData
 #     05e  [Mac] one representative ASV per feature
 #     05f  [HPC] feature-level LSU tree (134 tips)
-#     05g  [Mac] 100-read sample floor; Supp. Table 6 sample status
+#     05g  [Mac] 100-read sample floor; sample-status table
 #     05h  [Mac] Sclerocystaceae/Kamienskiaceae family split
-#     05i  [Mac] remove artefact sample, site_clean, final save; Supp. Table 1
+#     05i  [Mac] remove artefact sample, site_clean, final save; ASV table
 #
 # Input files required:
 #   - asv_table.txt
@@ -503,7 +503,7 @@ echo "tips in tree       : $(( $(grep -o ',' feature_tree_LSU.nwk | wc -l) + 1 )
 #              for richness/occupancy; excluded from ordination)
 #   qc_fail  : < 100 total reads                     -> excluded everywhere
 # Rebuilds asv_amf, asv_rel and vt_amf on the retained samples, writes the
-# sample-status table (Supp. Table 6 source), and makes the floored workspace the
+# sample-status table, and makes the floored workspace the
 # canonical LSUgated_setup.RData (the pre-floor version is kept as a backup).
 #
 # Run on the Mac (R 4.4.2) after 5d (28 June 2026).
@@ -548,7 +548,7 @@ vt_amf  <- rowsum(asv_amf, group = feat_map[rownames(asv_amf)])
 zero_amf <- names(status)[status == "zero_amf" &
                             names(status) %in% md$sample_otu[md$group_chr %in% FOCAL]]
 
-# sample-status table (Supp. Table 6 source)
+# sample-status table
 sample_status <- md %>%
   transmute(sample_otu, group_chr, compartment) %>%
   filter(sample_otu %in% names(tot)) %>%
@@ -708,10 +708,11 @@ REOF
 #      volcanic North_Beach_Track samples (Hb) stay a separate site. Every
 #      focal site is single-substrate (11 volcanic, 6 calcarenite).
 #   4. saves the eight canonical objects to LSUgated_setup.RData
-#   5. marks the artefact sample in Supp. Table 6 (status "artefact_removed")
+#   5. marks the artefact sample in the sample-status table (status "artefact_removed")
 #   6. prints the numbers given in the text for the retained root and soil
 #      samples of the three parental groups (AMF reads, ASVs, VTs, families)
-#      and writes Supp. Table 1 (TableS1_ASVs.csv): one row per AMF ASV in
+#      and writes the ASV table (TableS1_ASVs.csv; the ASV rows of
+#      Supplementary Table 4): one row per AMF ASV in
 #      those samples, with its VT/LVT and the ASV- and VT-level family and genus
 # Final workspace: asv_amf 8,645 ASVs x 513 samples; vt_amf 134 features x 513.
 #
@@ -740,13 +741,13 @@ if (ARTIFACT %in% colnames(vt_amf)) {
 if (!"qc_status" %in% names(md)) md$qc_status <- "retained"
 md$qc_status[md$sample_otu == ARTIFACT] <- "single_VT_jackpot_artifact"
 
-# Supp. Table 6 (written in 5g, before this removal): mark the artefact sample
+# Sample-status table (written in 5g, before this removal): mark the artefact sample
 s6f <- file.path(HYP_OUT, "TableS6_sample_status.csv")
 if (file.exists(s6f)) {
   s6 <- read.csv(s6f, stringsAsFactors = FALSE)
   s6$status[s6$sample_otu == ARTIFACT] <- "artefact_removed"
   write.csv(s6, s6f, row.names = FALSE)
-  cat("Supp. Table 6 status:\n"); print(table(s6$status))
+  cat("sample status:\n"); print(table(s6$status))
 }
 
 # site_clean: North Beach merge (host- and substrate-aware)
@@ -787,7 +788,7 @@ save(vt_amf, asv_amf, amf, feat_tax, fam_col, make_bc, md, HYP_OUT,
      file = path.expand(WS))
 cat("\n[done] finalized workspace saved:", WS, "\n")
 
-# numbers in the text (parental samples) and Supp. Table 1
+# numbers in the text (parental samples) and the ASV table
 a   <- asv_amf[, focsamp, drop = FALSE]
 a   <- a[rowSums(a) > 0, , drop = FALSE]
 fv  <- vt_amf[, focsamp, drop = FALSE]

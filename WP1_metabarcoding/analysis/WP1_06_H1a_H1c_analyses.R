@@ -2,8 +2,8 @@
 # SCRIPTS FOR THE AMF METABARCODING ANALYSES IN BALDUCCI ET AL. (2026)
 #
 #
-# Article title: Sympatric palms rewire their partnership with mycorrhizal
-#                fungi
+# Article title: The role of mycorrhizal fungi in sympatric speciation in
+#                plants
 #
 # Authors (scripts): Marco G. Balducci
 #
@@ -23,29 +23,43 @@
 #   focal sites). Each section runs in its own local() scope; outputs go to
 #   HYP_OUT (results/hypotheses_LSUgated).
 #
-#     H1a  root vs soil, per host x substrate
+#     H1a  root vs soil, per palm group
 #          - dbRDA + PERMANOVA (lat+long, within-site permutations)   Fig. 1d-f
-#          - per-VT root/soil preference (Welch t, BH); all 134 VTs   Supp. Fig. 1, Table 2
+#          - per-VT root/soil preference (Welch t, BH)                Supplementary Fig. 15, Table 9
+#          - list of all 134 VTs (VT columns of Supplementary Table 4)
 #     H1b  H. belmoreana vs H. forsteriana, volcanic roots
 #          - PERMANOVA, permutations restricted within sites          Fig. 2
-#          - per-VT host preference + phylogenetic signal (Cmean)     Supp. Fig. 2, Table 3
-#     H1c  H. forsteriana roots, volcanic vs calcarenite
-#          - site-level PERMANOVA (site means; lat+long) + dispersion Fig. 3
-#          - colonisation (qPCR) and VT richness                      Supp. Fig. 3
-#          - VT fate: retained / lost / gained, soil availability     Supp. Table 4
+#          - PERMANOVA on species-site means (comparison with H1c)
+#          - per-VT host preference + phylogenetic signal (Cmean)     Supplementary Fig. 16, Table 10
+#     H1c  H. forsteriana roots, volcanic soil vs calcarenite
+#          - site-level PERMANOVA (site means) + dispersion           Fig. 3a
+#          - colonisation (qPCR) and VT richness                      Fig. 3b,c
+#          - VT fate: retained / lost / gained, soil availability     Supplementary Table 6
 #          - phylogenetic signal in VT loss (Cmean)
-#          - four-compartment LSU phylogeny                           Supp. Fig. 4
-#          - retained-VT differential abundance (ALDEx2)              Supp. Fig. 5, Table 5
+#          - four-compartment LSU phylogeny                           Supplementary Fig. 17
+#          - retained-VT differential abundance (ALDEx2)              Supplementary Fig. 18, Table 11
+#     Soils and sequencing depth
+#          - AM fungal DNA (qPCR) and VT richness in soils            Supplementary Fig. 1
+#          - VT richness against AM fungal reads per root             Supplementary Fig. 2
+#
+#   Colours. Figures that show the sample groups use one scheme throughout the
+#   paper (GRP_FILL, section 2): H. belmoreana dark green, H. forsteriana on
+#   volcanic soil green, H. forsteriana on calcarenite gold, hybrids purple.
+#   Roots are filled circles with a black outline; soils are open circles in
+#   the group colour.
 #
 #   Software: R 4.4.2 (dplyr, ggplot2, patchwork, vegan, permute, ggrepel, readxl,
 #   ape, phytools, adephylo, phylobase, ALDEx2).
 #
-#   The maps (Fig. 1a, Supp. Fig. 6) were drawn in QGIS and have no script.
+#   Fig. 1a was drawn in QGIS and has no script. The site map (Supplementary
+#   Fig. 11) is drawn by WP1_07_site_map.R. Hybrid colonisation and richness
+#   (Supplementary Fig. 7) are in WP2_03_analysis.R, step 50.
 #
 # Input files required:
 #   - data/LSUgated_setup.RData
 #   - data/feature_tree_LSU.nwk
 #   - data/root_qPCR_reads_abund.xlsx
+#   - data/soil_qPCR.xlsx
 #
 # Output:
 #   - results/hypotheses_LSUgated/ (figures and supplementary tables)
@@ -60,6 +74,7 @@
 WS_FILE   <- "data/LSUgated_setup.RData"        # analysis workspace (Stage 5)
 TREE_FILE <- "data/feature_tree_LSU.nwk"        # feature-level LSU tree (Stage 5f)
 QPCR_FILE <- "data/root_qPCR_reads_abund.xlsx"  # root qPCR (AMF and total DNA)
+SOIL_QPCR_FILE <- "data/soil_qPCR.xlsx"         # soil qPCR (AMF and template DNA)
 OUT_DIR   <- "results/hypotheses_LSUgated"
 
 load(WS_FILE)
@@ -73,6 +88,15 @@ suppressPackageStartupMessages({
 # 2. Shared helpers
 # ==============================================================================
 SITE_COL <- "site_clean"
+
+# colours of the sample groups, used in every figure of the paper
+GRP_FILL <- c("Hb-vol" = "#1b4332", "Hf-vol" = "#82a877", "Hf-cal" = "#c8b661", "hybrid" = "#8a63a8")
+GRP_LAB  <- c(expression(italic("H. belmoreana") ~ "(volcanic)"),
+              expression(italic("H. forsteriana") ~ "(volcanic)"),
+              expression(italic("H. forsteriana") ~ "(calcarenite)"),
+              "Hybrid (volcanic)")
+SOIL_FILL <- c(Volcanic = "#82a877", Calcarenite = "#c8b661")
+sig_lab <- function(p) ifelse(p < .001, "***", ifelse(p < .01, "**", ifelse(p < .05, "*", "n.s.")))
 
 site_of <- function(meta) {
   if (!SITE_COL %in% names(meta))
@@ -139,101 +163,76 @@ site_level_permanova <- function(m, meta, trt_col, nperm = 999, seed = 1) {
 # ==============================================================================
 # 3. H1a - root vs soil ordination (Fig. 1d-f)
 # ==============================================================================
-# Per host x substrate (Hb-vol, Hf-vol, Hf-cal): dbRDA (capscale) on
-# Hellinger/Bray-Curtis VT abundances conditioned on lat+long; PERMANOVA
-# (lat + long + compartment, marginal) with permutations restricted within
-# sites. Output: H1a_compartment_VT_clean_LSUgated.pdf + R2/P printout.
+# Per palm group (Hb-vol, Hf-vol, Hf-cal): dbRDA (capscale) on Hellinger /
+# Bray-Curtis VT abundances conditioned on lat+long; PERMANOVA (lat + long +
+# compartment, marginal) with permutations restricted within sites.
+# Roots: filled circles; soils: open circles in the group colour.
+# Output: Fig1def_root_vs_soil.pdf + R2/P printout.
 local({
-cmp_shape <- c(soil = 1, root = 16)   # root = filled circle, soil = open circle
-pfc <- function(p) ifelse(p < 0.001, "<0.001", sprintf("%.3f", p))
-use_repel <- requireNamespace("ggrepel", quietly = TRUE)
-ctx <- c("Hb-vol","Hf-vol","Hf-cal")
-gen_vt  <- setNames(feat_tax$genus, feat_tax$feature)
-gen_asv <- setNames(amf$genus_clean, amf$ASV_ID)
+ctx <- c("Hb-vol", "Hf-vol", "Hf-cal")
+titles <- list("Hb-vol" = expression(italic("H. belmoreana") ~ "(volcanic)"),
+               "Hf-vol" = expression(italic("H. forsteriana") ~ "(volcanic)"),
+               "Hf-cal" = expression(italic("H. forsteriana") ~ "(calcarenite)"))
+th <- function(base = 11) theme_bw(base_size = base, base_family = "Helvetica") %+replace% theme(
+  panel.grid = element_blank(), panel.border = element_rect(fill = NA, colour = "grey30", linewidth = .4),
+  axis.ticks = element_line(colour = "grey30", linewidth = .3),
+  axis.text = element_text(colour = "grey20", size = base - 1),
+  axis.title = element_text(colour = "grey15", size = base + 1),
+  plot.title = element_text(size = base + 1, hjust = 0, margin = margin(b = 4)),
+  plot.tag = element_text(face = "bold", size = base + 3),
+  legend.position = "bottom", legend.title = element_blank(), legend.text = element_text(size = base))
 
-# fit one context: dbRDA + within-site PERMANOVA
-fit_ctx <- function(g, counts){
-  meta <- md %>% filter(group_chr == g, compartment %in% c("soil","root"),
-                        sample_otu %in% colnames(counts), !is.na(group_chr))
-  m   <- counts[, meta$sample_otu]; m <- m[rowSums(m) > 0, , drop = FALSE]
+# fit one group: dbRDA + within-site PERMANOVA
+fit_ctx <- function(g) {
+  meta <- md[!is.na(md$group_chr) & md$group_chr == g & md$compartment %in% c("soil", "root") &
+               md$sample_otu %in% colnames(vt_amf), ]
+  m   <- as.matrix(vt_amf)[, meta$sample_otu]; m <- m[rowSums(m) > 0, , drop = FALSE]
   hel <- vegan::decostand(t(m), "hellinger")
-  mod <- vegan::capscale(hel ~ compartment + Condition(lat + long),
-                         data = meta, distance = "bray")
-  sites <- as.data.frame(vegan::scores(mod, "sites", choices = 1:2, scaling = 2))
-  names(sites) <- c("AX1","AX2")
-  sites$compartment <- factor(meta$compartment, c("soil","root"))
-  spc <- as.data.frame(vegan::scores(mod, "species", choices = 1:2, scaling = 2))
-  names(spc) <- c("AX1","AX2")
-  spc$w <- rowSums(m)[rownames(spc)]
-  ctrl <- make_ctrl(site_of(meta), "within_site")
-  a <- adonis2(vegan::vegdist(hel, "bray") ~ lat + long + compartment,
-               data = meta, by = "margin", permutations = ctrl)
-  list(sites = sites, spc = spc,
-       st = c(R2 = a["compartment","R2"], P = a["compartment","Pr(>F)"]))
+  mod <- vegan::capscale(hel ~ compartment + Condition(lat + long), data = meta, distance = "bray")
+  sc  <- as.data.frame(vegan::scores(mod, "sites", choices = 1:2, scaling = 2)); names(sc) <- c("CAP1", "MDS1")
+  sc$compartment <- factor(meta$compartment, c("soil", "root"))
+  set.seed(1)
+  a <- vegan::adonis2(vegan::vegdist(hel, "bray") ~ lat + long + compartment, data = meta, by = "margin",
+                      permutations = make_ctrl(site_of(meta), "within_site"))
+  cat(sprintf("%s: %d roots, %d soils | R2 = %.3f, P = %.3f\n", g, sum(meta$compartment == "root"),
+              sum(meta$compartment == "soil"), a["compartment", "R2"], a["compartment", "Pr(>F)"]))
+  sc[order(sc$compartment), ]          # soils drawn first, roots on top
 }
 
-# one panel
-panel_from <- function(fit, g, gen_of, overlay){
-  sites <- fit$sites
-  p <- ggplot() +
+panel <- function(g, tag) {
+  sc <- fit_ctx(g); cl <- GRP_FILL[[g]]
+  # root: filled, thin black outline; soil: open ring in the group colour (same outer diameter)
+  v_col  <- c(soil = cl,      root = "black")
+  v_fill <- c(soil = "white", root = cl)
+  v_str  <- c(soil = 0.9,     root = 0.3)
+  v_size <- c(soil = 1.6,     root = 2.0)
+  labs_c <- c(soil = "Soil", root = "Root")
+  ggplot(sc, aes(CAP1, MDS1, colour = compartment, fill = compartment, stroke = compartment, size = compartment)) +
     geom_vline(xintercept = 0, colour = "grey88", linewidth = .3) +
     geom_hline(yintercept = 0, colour = "grey88", linewidth = .3) +
-    geom_point(data = sites, aes(AX1, AX2, shape = compartment),
-               colour = "black", stroke = .5, size = 1.9, alpha = .85) +
-    scale_shape_manual(values = cmp_shape, name = NULL) +
-    labs(title = g, x = "CAP1 (root vs soil)", y = "MDS1") + theme_nee()
-  if (overlay){
-    spc <- fit$spc; spc$gen <- gen_of[rownames(spc)]
-    gsc <- spc %>% filter(!is.na(gen)) %>% group_by(gen) %>%
-      summarise(AX1 = weighted.mean(AX1, w), AX2 = weighted.mean(AX2, w),
-                tot = sum(w), .groups = "drop") %>%
-      arrange(desc(tot)) %>% slice_head(n = 10)
-    if (nrow(gsc) > 0){
-      mult <- 0.75 * max(abs(c(sites$AX1, sites$AX2))) / max(abs(c(gsc$AX1, gsc$AX2)))
-      gsc$AX1 <- gsc$AX1 * mult; gsc$AX2 <- gsc$AX2 * mult
-      lab <- if (use_repel)
-        ggrepel::geom_text_repel(data = gsc, aes(AX1, AX2, label = gen), size = 3.0,
-                                 fontface = "italic", colour = "grey10", max.overlaps = 20,
-                                 seed = 1, min.segment.length = 0)
-      else geom_text(data = gsc, aes(AX1, AX2, label = gen), size = 3.0,
-                     fontface = "italic", colour = "grey10")
-      p <- p + lab
-    }
-  }
-  p
+    geom_point(shape = 21) +
+    scale_colour_manual(values = v_col,  labels = labs_c, breaks = c("root", "soil")) +
+    scale_fill_manual(values = v_fill,   labels = labs_c, breaks = c("root", "soil")) +
+    scale_discrete_manual("stroke", values = v_str, labels = labs_c, breaks = c("root", "soil")) +
+    scale_size_manual(values = v_size,   labels = labs_c, breaks = c("root", "soil")) +
+    labs(title = titles[[g]], x = "CAP1 (root vs soil)", y = "MDS1", tag = tag) + th()
 }
 
-# build both (clean + genus-overlay) figures for a table level
-build_level <- function(level, counts, gen_of){
-  fits <- setNames(lapply(ctx, function(g) fit_ctx(g, counts)), ctx)
-  for (ov in FALSE){                       # clean figure only (no genus overlay)
-    panels <- lapply(ctx, function(g) panel_from(fits[[g]], g, gen_of, ov))
-    fig <- wrap_plots(panels, nrow = 1) + plot_layout(guides = "collect") +
-      plot_annotation(tag_levels = "a") &
-      theme(legend.position = "bottom", plot.tag = element_text(face = "bold", size = 13))
-    f <- file.path(HYP_OUT, sprintf("H1a_compartment_%s_%s_LSUgated.pdf",
-                                    level, if (ov) "genus" else "clean"))
-    ggsave(f, fig, width = 12, height = if (ov) 4.9 else 4.6)
-    cat("wrote", f, "\n")
-  }
-  invisible(sapply(fits, function(z) z$st))
-}
-
-h1a_vt  <- build_level("VT",  vt_amf,  gen_vt)   # -> H1a_compartment_VT_clean_LSUgated.pdf
-
-cat("\nH1a compartment R2 / P per context:\n")
-print(round(h1a_vt, 4))
+fig <- panel("Hb-vol", "d") | panel("Hf-vol", "e") | panel("Hf-cal", "f")
+ggsave(file.path(HYP_OUT, "Fig1def_root_vs_soil.pdf"), fig, width = 12, height = 4.8)
+cat("wrote Fig1def_root_vs_soil.pdf\n")
 })
 
 
 # ==============================================================================
-# 4. H1a - per-VT root vs soil preference (Supp. Fig. 1, Supp. Table 2)
+# 4. H1a - per-VT root vs soil preference (Supplementary Fig. 15, Supplementary Table 9)
 # ==============================================================================
 # Welch t-test on log2(relative abundance + 1e-4), roots vs soils, per VT
 # detected in >= 5 samples; BH within each group. Figure shows VTs significant
 # in >= 1 group; H1a_VT_forest_LSUgated.csv lists all tested VTs.
-# TableS2_VTs.csv lists all 134 VTs with their detections per group (parental
-# groups, hybrids, non-palm soils) and the test results where tested.
+# VT_table_all_features.csv lists all 134 VTs with their detections per group
+# (parental groups, hybrids, non-palm soils) and the test results where tested;
+# it supplies the VT columns of Supplementary Table 4.
 local({
 ctx <- c("Hb-vol", "Hf-vol", "Hf-cal"); ps <- 1e-4
 MIN_NONZERO <- 5
@@ -398,7 +397,7 @@ cat(sprintf("Soil-enriched in ALL 3 groups (%d): %s\n", nrow(soil_all),
             paste(soil_all$label_clean, collapse = "; ")))
 cat("\nwrote H1a_VT_forest_LSUgated.pdf + H1a_VT_forest_LSUgated.csv\n")
 
-# Supp. Table 2: every VT/LVT feature, with the root vs soil tests where tested
+# VT columns of Supplementary Table 4: every VT/LVT feature, with the root vs soil tests where tested
 allf <- rownames(vt_amf)
 grps <- c(ctx, "hybrid", "nopalm")
 n_det <- sapply(grps, function(g) {
@@ -417,8 +416,8 @@ wide <- reshape(res, idvar = "feature", timevar = "context", direction = "wide")
 names(wide) <- sub("^est\\.", "log2FC_root_vs_soil_", sub("^p_adj\\.", "p_adj_", names(wide)))
 tab2 <- merge(tab2, wide, by = "feature", all.x = TRUE, sort = FALSE)
 tab2 <- tab2[order(tab2$family, tab2$feature), ]
-write.csv(tab2, file.path(HYP_OUT, "TableS2_VTs.csv"), row.names = FALSE)
-cat(sprintf("TableS2_VTs.csv: %d VTs | in parental samples %d | not in parental samples %d\n",
+write.csv(tab2, file.path(HYP_OUT, "VT_table_all_features.csv"), row.names = FALSE)
+cat(sprintf("VT_table_all_features.csv: %d VTs | in parental samples %d | not in parental samples %d\n",
             nrow(tab2), sum(tab2$in_parental_samples), sum(!tab2$in_parental_samples)))
 })
 
@@ -429,13 +428,15 @@ cat(sprintf("TableS2_VTs.csv: %d VTs | in parental samples %d | not in parental 
 # PERMANOVA (lat + long + species, marginal) on Hellinger/Bray-Curtis VT
 # abundances, species labels permuted WITHIN sites (species co-occur at 5 of
 # 11 volcanic sites). Ordination (capscale | lat+long) is display only.
-# Output: H1b_species_restricted_stats.csv, H1b_species_ordination_roots_LSUgated.pdf
+# A second PERMANOVA on species-site means (16 units; species alone) gives the
+# variance explained on the same footing as the site-level soil test of H1c.
+# Output: H1b_species_restricted_stats.csv, H1b_species_site_means_stats.csv,
+#         Fig2_species_ordination.pdf
 local({
 UNIT <- "VT"; mat_all <- if (UNIT == "ASV") asv_amf else vt_amf
 VOLC_GRPS <- c("Hb-vol", "Hf-vol")
 sp_lab  <- c("Hb-vol" = "H. belmoreana", "Hf-vol" = "H. forsteriana")
-spp_col <- c("H. belmoreana" = "#c0392bff", "H. forsteriana" = "#2e5ea8ff")
-spp_shape <- c("H. belmoreana" = 21, "H. forsteriana" = 21)
+spp_col <- c("H. belmoreana" = GRP_FILL[["Hb-vol"]], "H. forsteriana" = GRP_FILL[["Hf-vol"]])
 
 keep <- md$sample_otu %in% colnames(mat_all) & !is.na(md$group_chr) &
   md$group_chr %in% VOLC_GRPS & md$compartment == "root" & !is.na(md$lat) & !is.na(md$long)
@@ -469,6 +470,17 @@ write.csv(data.frame(
   n_belmoreana = n_hb, n_forsteriana = n_hf, n_sites = n_sites, n_sites_both_species = n_mixed),
   file.path(HYP_OUT, "H1b_species_restricted_stats.csv"), row.names = FALSE)
 
+# species-site means: one Hellinger mean profile per species at each site
+unit <- paste(meta$site_blk, meta$species, sep = "|")
+um   <- t(sapply(split(seq_len(nrow(meta)), unit), function(i) colMeans(hel[i, , drop = FALSE])))
+sp_u <- sub(".*\\|", "", rownames(um))
+set.seed(1); ad_site <- vegan::adonis2(vegan::vegdist(um, "bray") ~ sp_u, permutations = 999)
+cat(sprintf("H1b species-site means: R2 = %.3f, P = %.3f (n = %d units: %s)\n", ad_site$R2[1], ad_site$`Pr(>F)`[1],
+            nrow(um), paste(sprintf("%d %s", as.integer(table(sp_u)), names(table(sp_u))), collapse = ", ")))
+write.csv(data.frame(test = "species_site_means", unit = UNIT, R2 = ad_site$R2[1], P = ad_site$`Pr(>F)`[1],
+                     n_units = nrow(um)),
+          file.path(HYP_OUT, "H1b_species_site_means_stats.csv"), row.names = FALSE)
+
 # ordination for the FIGURE (display only; capscale conditioned on space)
 cap <- vegan::capscale(d ~ species + Condition(lat + long), data = meta)
 sc <- as.data.frame(vegan::scores(cap, display = "sites", choices = c(1, 2)))
@@ -480,23 +492,23 @@ cap_pct <- 100 * cap$CCA$eig[1] / cap$tot.chi; mds_pct <- 100 * cap$CA$eig[1] / 
 xlab <- sprintf("CAP1 (between species, %.1f%%)", cap_pct); ylab <- sprintf("MDS1 (%.1f%%)", mds_pct)
 xlim_c <- range(sc$CAP1) + c(-0.05, 0.05) * diff(range(sc$CAP1))
 
-main <- ggplot(sc, aes(CAP1, MDS1, fill = species, shape = species)) +
+main <- ggplot(sc, aes(CAP1, MDS1, fill = species)) +
   geom_vline(xintercept = 0, linewidth = 0.3, colour = "grey85") + geom_hline(yintercept = 0, linewidth = 0.3, colour = "grey85") +
-  geom_point(size = 2.8, colour = "grey20", stroke = 0.3, alpha = 0.9) +
-  scale_fill_manual(values = spp_col, name = "Species") + scale_shape_manual(values = spp_shape, name = "Species") +
+  geom_point(shape = 21, size = 2.8, colour = "black", stroke = 0.3) +
+  scale_fill_manual(values = spp_col, breaks = names(spp_col)) +
   coord_cartesian(xlim = xlim_c) + labs(x = xlab, y = ylab) +
-  theme_nee() + theme(legend.text = element_text(face = "italic"))
+  theme_nee() + theme(legend.text = element_text(size = 11, face = "italic"))
 dens <- ggplot(sc, aes(CAP1, fill = species, colour = species)) +
-  geom_density(alpha = 0.4, linewidth = 0.3) + scale_fill_manual(values = spp_col) + scale_colour_manual(values = spp_col) +
+  geom_density(alpha = 0.45, linewidth = 0.4) + scale_fill_manual(values = spp_col) + scale_colour_manual(values = spp_col) +
   coord_cartesian(xlim = xlim_c) + theme_void() + theme(legend.position = "none")
 combo <- dens / main + plot_layout(heights = c(1, 5))
-pdf(file.path(HYP_OUT, "H1b_species_ordination_roots_LSUgated.pdf"), width = 5.4, height = 5.0); print(combo); dev.off()
-cat("done -> H1b_species_ordination_roots_LSUgated.pdf\n")
+ggsave(file.path(HYP_OUT, "Fig2_species_ordination.pdf"), combo, width = 5.4, height = 5.0)
+cat("wrote Fig2_species_ordination.pdf\n")
 })
 
 
 # ==============================================================================
-# 6. H1b - per-VT host preference and phylogenetic signal (Supp. Fig. 2, Supp. Table 3)
+# 6. H1b - per-VT host preference and phylogenetic signal (Supplementary Fig. 16, Supplementary Table 10)
 # ==============================================================================
 # Per VT: Welch t-test of log2 relative abundance, H. forsteriana vs
 # H. belmoreana (VTs detected in >= 5 roots), BH. Phylogenetic signal in the
@@ -733,13 +745,14 @@ cat(sprintf("[raw]         lambda=%.3f (P=%.3f)  Cmean=%.3f (P=%.3f)  K=%.3f (P=
 
 
 # ==============================================================================
-# 7. H1c - substrate, H. forsteriana roots (Fig. 3)
+# 7. H1c - soil, H. forsteriana roots: site-level PERMANOVA and dispersion (Fig. 3a statistics)
 # ==============================================================================
-# No site contains both soils, so substrate is tested on site-mean
-# Hellinger VT abundances (n = 12 sites): PERMANOVA with lat+long (marginal;
-# reported) and without. Multivariate dispersion (betadisper) on roots.
-# Output: H1c_substrate_ordination_roots_stats_VT.csv, H1c_substrate_betadisper_VT.csv,
-#         H1c_substrate_ordination_roots_VT_LSUgated.pdf
+# No site contains both soils, so soil is tested on site-mean Hellinger VT
+# abundances (n = 12 sites): PERMANOVA with soil alone (reported in the paper).
+# The model with lat + long added (marginal) is written alongside but not
+# reported, because soil type and location are confounded across sites.
+# Multivariate dispersion (betadisper) on roots.
+# Output: H1c_substrate_ordination_roots_stats_VT.csv, H1c_substrate_betadisper_VT.csv
 local({
 UNIT <- "VT"; mat_all <- if (UNIT == "ASV") asv_amf else vt_amf
 HF_GRPS <- c("Hf-vol", "Hf-cal")
@@ -765,122 +778,98 @@ n_v <- sum(meta$substrate == "Volcanic"); n_c <- sum(meta$substrate == "Calcaren
 write.csv(data.frame(test = c("site_level_substrate_raw", "site_level_substrate_space_controlled"), unit = UNIT,
                      R2 = c(r2_raw, r2_cond), P = c(p_raw, p_cond), n_volcanic = n_v, n_calcarenite = n_c, n_sites = sl$n_sites),
           file.path(HYP_OUT, paste0("H1c_substrate_ordination_roots_stats_", UNIT, ".csv")), row.names = FALSE)
-sc <- as.data.frame(scores(cap, display = "sites", choices = c(1, 2)))
-names(sc)[1:2] <- c("CAP1", "MDS1"); sc$sample_otu <- rownames(sc)
-sc <- merge(sc, meta[, c("sample_otu", "substrate")], by = "sample_otu")
-lab <- sprintf("H. forsteriana roots  |  substrate R2 = %.3f, P = %.3f (site-level, space-ctrl; raw R2 = %.3f, P = %.3f; n = %d sites)",
-               r2_cond, p_cond, r2_raw, p_raw, sl$n_sites)
-cap_pct <- 100 * cap$CCA$eig[1] / cap$tot.chi; mds_pct <- 100 * cap$CA$eig[1] / cap$tot.chi
-xlab <- sprintf("CAP1 (between substrates, %.1f%%)", cap_pct); ylab <- sprintf("MDS1 (%.1f%%)", mds_pct)
-xlim_c <- range(sc$CAP1) + c(-0.05, 0.05) * diff(range(sc$CAP1))
-main <- ggplot(sc, aes(CAP1, MDS1, fill = substrate, shape = substrate)) +
-  geom_vline(xintercept = 0, linewidth = 0.3, colour = "grey85") + geom_hline(yintercept = 0, linewidth = 0.3, colour = "grey85") +
-  geom_point(size = 2.8, colour = "grey20", stroke = 0.3, alpha = 0.9) +
-  scale_fill_manual(values = sub_col, name = "Substrate") + scale_shape_manual(values = sub_shape, name = "Substrate") +
-  coord_cartesian(xlim = xlim_c) + labs(x = xlab, y = ylab) + theme_nee()
-dens <- ggplot(sc, aes(CAP1, fill = substrate, colour = substrate)) +
-  geom_density(alpha = 0.4, linewidth = 0.3) + scale_fill_manual(values = sub_col) + scale_colour_manual(values = sub_col) +
-  coord_cartesian(xlim = xlim_c) + theme_void() + theme(legend.position = "none")
-combo <- dens / main + plot_layout(heights = c(1, 5))
-pdf(file.path(HYP_OUT, paste0("H1c_substrate_ordination_roots_", UNIT, "_LSUgated.pdf")), width = 5.4, height = 5.0); print(combo); dev.off()
-cat(sprintf("H1c substrate (site-level) R2 = %.3f raw / %.3f space-ctrl, P = %.3f raw / %.3f space-ctrl  (n vol %d / cal %d, sites %d)\n",
-            r2_raw, r2_cond, p_raw, p_cond, n_v, n_c, sl$n_sites))
+cat(sprintf("H1c soil (site means, n = %d sites): soil alone R2 = %.3f, P = %.3f (reported) | with lat + long R2 = %.3f, P = %.3f  (roots: vol %d / cal %d)\n",
+            sl$n_sites, r2_raw, p_raw, r2_cond, p_cond, n_v, n_c))
 cat(sprintf("H1c betadisper: F = %.2f, P = %.3f  (Volcanic %.3f, Calcarenite %.3f)\n",
             bd_F, bd_P, bd_mean["Volcanic"], bd_mean["Calcarenite"]))
 })
 
 
 # ==============================================================================
-# 8. H1c - colonisation and VT richness (Supp. Fig. 3)
+# 8. H1c - ordination, colonisation and VT richness (Fig. 3)
 # ==============================================================================
-# H. forsteriana roots, volcanic vs calcarenite: AMF DNA / total root DNA
-# (qPCR) and VT richness per root; Wilcoxon, BH across panels.
+# H. forsteriana roots on volcanic soil and calcarenite. a, dbRDA constrained
+# on soil, with the distribution of CAP1 scores above (the test is the
+# site-level PERMANOVA of section 7). b, colonisation: AM fungal DNA / total
+# root DNA (qPCR). c, VT richness per root. b and c: two-sided Wilcoxon
+# rank-sum tests.
+# Output: Fig3_Hf_soils.pdf, H1c_colonisation_richness_stats.csv
 local({
-suppressPackageStartupMessages({ library(readxl); library(dplyr); library(ggplot2); library(patchwork) })
-load(WS_FILE); HYP_OUT <- OUT_DIR; OUT <- HYP_OUT; set.seed(1)
+suppressPackageStartupMessages(library(readxl))
+th <- function(base = 11) theme_nee(base) + theme(
+  axis.title = element_text(colour = "grey15", size = base),
+  plot.tag = element_text(face = "bold", size = base + 3))
 
-GRPS    <- c("Hf-vol","Hf-cal")                       # H. forsteriana only
-grp_col <- c("Hf-vol"="#82a877", "Hf-cal"="#c8b661")  # volcanic green, calcarenite gold
-grp_lab <- c("Hf-vol"="H. forsteriana\nvolcanic", "Hf-cal"="H. forsteriana\ncalcarenite")
-stars <- function(p) ifelse(p<0.001,"***",ifelse(p<0.01,"**",ifelse(p<0.05,"*","ns")))
+## ---- panel a: ordination of roots, constrained on soil
+keep <- md$sample_otu %in% colnames(vt_amf) & !is.na(md$group_chr) & md$group_chr %in% c("Hf-vol", "Hf-cal") &
+  md$compartment == "root" & !is.na(md$lat) & !is.na(md$long)
+meta <- md[keep, , drop = FALSE]
+m <- as.matrix(vt_amf)[, meta$sample_otu, drop = FALSE]; m <- m[rowSums(m) > 0, , drop = FALSE]
+meta$soil <- factor(ifelse(meta$group_chr == "Hf-cal", "Calcarenite", "Volcanic"), levels = c("Volcanic", "Calcarenite"))
+hel <- vegan::decostand(t(m), "hellinger"); d <- vegan::vegdist(hel, "bray")
+cap <- vegan::capscale(d ~ soil, data = meta)
+sc <- as.data.frame(vegan::scores(cap, display = "sites", choices = 1:2)); names(sc)[1:2] <- c("CAP1", "MDS1")
+sc$soil <- meta$soil[match(rownames(sc), meta$sample_otu)]
+cap_pct <- 100 * cap$CCA$eig[1] / cap$tot.chi; mds_pct <- 100 * cap$CA$eig[1] / cap$tot.chi
+xlim_c <- range(sc$CAP1) + c(-.05, .05) * diff(range(sc$CAP1))
 
-# data (H. forsteriana roots only)
-q <- as.data.frame(read_excel(path.expand(QPCR_FILE), sheet = 1))
+pa_main <- ggplot(sc, aes(CAP1, MDS1, fill = soil)) +
+  geom_vline(xintercept = 0, linewidth = .3, colour = "grey85") + geom_hline(yintercept = 0, linewidth = .3, colour = "grey85") +
+  geom_point(shape = 21, size = 2.8, colour = "black", stroke = .3, alpha = .9) +
+  scale_fill_manual(values = SOIL_FILL) +
+  coord_cartesian(xlim = xlim_c) +
+  labs(x = sprintf("CAP1 (between soils, %.1f%%)", cap_pct), y = sprintf("MDS1 (%.1f%%)", mds_pct), tag = "a") +
+  th()
+pa_dens <- ggplot(sc, aes(CAP1, fill = soil, colour = soil)) +
+  geom_density(alpha = .4, linewidth = .3) + scale_fill_manual(values = SOIL_FILL) + scale_colour_manual(values = SOIL_FILL) +
+  coord_cartesian(xlim = xlim_c) + theme_void() + theme(legend.position = "none")
+
+## ---- panels b, c: colonisation and VT richness
+stats <- list()
+box2 <- function(dd, ylab, tag, name) {
+  dd <- dd[is.finite(dd$val), ]; dd$soil <- factor(dd$soil, c("Volcanic", "Calcarenite"))
+  w <- wilcox.test(val ~ soil, data = dd)
+  stats[[name]] <<- data.frame(measure = name, n_volcanic = sum(dd$soil == "Volcanic"), n_calcarenite = sum(dd$soil == "Calcarenite"),
+                               median_volcanic = median(dd$val[dd$soil == "Volcanic"]),
+                               median_calcarenite = median(dd$val[dd$soil == "Calcarenite"]), P = w$p.value)
+  cat(sprintf("panel %s: n = %d, %d | medians %.3g, %.3g | P = %.3g\n", tag, sum(dd$soil == "Volcanic"),
+              sum(dd$soil == "Calcarenite"), median(dd$val[dd$soil == "Volcanic"]),
+              median(dd$val[dd$soil == "Calcarenite"]), w$p.value))
+  ytop <- max(dd$val)                                   # bar sits above the highest point
+  ggplot(dd, aes(soil, val)) +
+    geom_boxplot(aes(fill = soil), width = .55, outlier.shape = NA, alpha = .3, colour = "grey30", linewidth = .4) +
+    geom_jitter(aes(fill = soil), shape = 21, colour = "black", stroke = .3, size = 1.8, width = .14, height = 0) +
+    scale_fill_manual(values = SOIL_FILL) +
+    annotate("segment", x = 1, xend = 2, y = ytop * 1.07, yend = ytop * 1.07, colour = "grey30", linewidth = .4) +
+    annotate("text", x = 1.5, y = ytop * 1.13, label = sig_lab(w$p.value), size = 5, fontface = "bold") +
+    coord_cartesian(ylim = c(0, ytop * 1.2)) +
+    labs(x = NULL, y = ylab, tag = tag) + th() + theme(legend.position = "none")
+}
+q <- as.data.frame(read_excel(path.expand(QPCR_FILE), sheet = 1)); names(q) <- trimws(names(q))
 sp <- tolower(as.character(q$species_collected)); so <- tolower(as.character(q$soil_type))
-q$grp <- ifelse(grepl("forster",sp) & grepl("volcan",so),   "Hf-vol",
-                ifelse(grepl("forster",sp) & grepl("calcaren",so), "Hf-cal", NA))
-q <- q[grepl("root", tolower(as.character(q$compartment))) & !is.na(q$grp), ]
-q$colonisation <- suppressWarnings(as.numeric(q[["ng AMF DNA/ng total DNA"]]))
-q$grp <- factor(q$grp, levels = GRPS)
+q$soil <- ifelse(grepl("forster", sp) & grepl("volcan", so), "Volcanic",
+          ifelse(grepl("forster", sp) & grepl("calcaren", so), "Calcarenite", NA))
+q <- q[grepl("root", tolower(as.character(q$compartment))) & !is.na(q$soil), ]
+d_b <- data.frame(soil = q$soil, val = suppressWarnings(as.numeric(q[["ng AMF DNA/ng total DNA"]])))
+d_c <- data.frame(soil = as.character(meta$soil), val = colSums(m > 0))
 
-kp <- md$sample_otu %in% colnames(vt_amf) & !is.na(md$group_chr) &
-  md$group_chr %in% GRPS & md$compartment == "root"
-rv <- data.frame(grp = factor(md$group_chr[kp], levels = GRPS),
-                 richness = colSums(vt_amf[, md$sample_otu[kp], drop = FALSE] > 0))
+set.seed(1)
+pb <- box2(d_b, "Colonisation\n(AM fungal DNA / root DNA)", "b", "colonisation")
+pc <- box2(d_c, "VT richness per root", "c", "VT_richness")
+write.csv(do.call(rbind, stats), file.path(HYP_OUT, "H1c_colonisation_richness_stats.csv"), row.names = FALSE)
 
-# panels: colonisation, richness, reads  (NO total AMF DNA)
-CUR <- list(colonisation = list(df=q,  lab="Colonisation\n(AMF DNA / total root DNA)", log=FALSE),
-            richness     = list(df=rv, lab="AMF diversity\n(VT richness per root)",    log=FALSE))
-
-# stats: single Hf-vol vs Hf-cal contrast per panel, BH across panels
-stat_block <- function(v) {
-  d <- CUR[[v]]$df; d <- d[!is.na(d[[v]]), ]; d <- droplevels(d)
-  w <- wilcox.test(d[[v]] ~ d$grp, conf.int = TRUE)
-  meds <- tapply(d[[v]], d$grp, median); ns <- tapply(d[[v]], d$grp, length)
-  data.frame(currency=v, median_Hf_vol=meds["Hf-vol"], median_Hf_cal=meds["Hf-cal"],
-             n_Hf_vol=ns["Hf-vol"], n_Hf_cal=ns["Hf-cal"],
-             P_raw=w$p.value, HL_shift=unname(w$estimate),
-             CI_low=w$conf.int[1], CI_high=w$conf.int[2], row.names=NULL)
-}
-res <- bind_rows(lapply(names(CUR), stat_block))
-res$P_BH <- p.adjust(res$P_raw, "BH")
-cat("=== H1d-into-H1c statistics (Hf-vol vs Hf-cal; BH across 3 panels) ===\n")
-print(res, row.names = FALSE, digits = 3)
-cat("\nstars:", paste(res$currency, stars(res$P_BH)), "\n")
-write.csv(res, file.path(OUT,"TableS_H1d_into_H1c_stats.csv"), row.names = FALSE)
-
-# figure
-th <- theme_classic(base_size=10, base_family="Helvetica") %+replace% theme(
-  axis.text.x=element_text(size=8, colour="grey20"),
-  axis.text.y=element_text(colour="grey25"),
-  axis.title.y=element_text(size=9, colour="grey15", angle=90, margin=margin(r=4)),
-  plot.tag=element_text(size=13, face="bold"),
-  plot.margin=margin(12,12,8,8), legend.position="none")
-
-panel <- function(v, tag) {
-  info <- CUR[[v]]; d <- info$df[!is.na(info$df[[v]]), ]
-  if (info$log) d <- d[d[[v]] > 0, ]
-  r <- res[res$currency == v, ]; s <- stars(r$P_BH)
-  ytop <- max(d[[v]]); ymin <- if (info$log) min(d[[v]])*0.7 else 0
-  b1   <- if (info$log) ytop*1.35 else ytop*1.08
-  ymax <- if (info$log) ytop*1.9  else ytop*1.22
-  ggplot(d, aes(grp, .data[[v]])) +
-    geom_jitter(aes(colour=grp), width=.11, shape=1, size=1.5, alpha=.42, stroke=.5) +
-    stat_summary(aes(colour=grp), fun=median, geom="point", shape=1, size=4.4, stroke=1.9) +
-    stat_summary(aes(colour=grp), fun.min=function(x) quantile(x,.25),
-                 fun.max=function(x) quantile(x,.75), geom="errorbar", width=.10, linewidth=.6) +
-    annotate("segment", x=1, xend=2, y=b1, yend=b1, linewidth=.4,
-             colour=ifelse(s=="ns","grey55","grey15")) +
-    annotate("text", x=1.5, y=b1, label=s, vjust=ifelse(s=="ns",-0.35,-0.15),
-             size=ifelse(s=="ns",3,4.4), colour=ifelse(s=="ns","grey45","grey10")) +
-    scale_colour_manual(values=grp_col) +
-    scale_x_discrete(labels=grp_lab, expand=expansion(add=c(.6,.6))) +
-    labs(x=NULL, y=info$lab, tag=tag) + th +
-    { if (info$log) scale_y_log10() } +
-    coord_cartesian(ylim=c(ymin, ymax), clip="off")
-}
-
-fig <- panel("colonisation","a") | panel("richness","b")
-fig <- fig + plot_annotation(
-  title="Within H. forsteriana, colonisation and diversity fall on calcarenite",
-  theme=theme(plot.title=element_text(size=11, face="bold", hjust=0)))
-ggsave(file.path(OUT,"FigS_H1d_into_H1c_LSUgated.pdf"), fig, width=6.6, height=4.2)
-cat("\nwrote FigS_H1d_into_H1c_LSUgated.pdf + TableS_H1d_into_H1c_stats.csv\n")
+design <- "AA
+BB
+CD"
+fig <- pa_dens + pa_main + pb + pc + plot_layout(design = design, heights = c(0.8, 3.6, 4)) &
+  theme(plot.tag = element_text(face = "bold", size = 13))
+ggsave(file.path(HYP_OUT, "Fig3_Hf_soils.pdf"), fig, width = 6.5, height = 8)
+cat("wrote Fig3_Hf_soils.pdf + H1c_colonisation_richness_stats.csv\n")
 })
 
 
 # ==============================================================================
-# 9. H1c - VT fate on calcarenite (Supp. Table 4) and phylogenetic signal in loss
+# 9. H1c - VT fate on calcarenite (Supplementary Table 6) and phylogenetic signal in loss
 # ==============================================================================
 # Universe = VTs in >= 3 volcanic roots. Retained = also in >= 1 calcarenite
 # root; lost = in no calcarenite root; gained = in >= 3 calcarenite roots and
@@ -1041,7 +1030,7 @@ cat(sprintf("loss signal: Cmean = %.3f, P = %.3f | %d resolutions: Cmean %.3f-%.
 
 
 # ==============================================================================
-# 10. H1c - four-compartment LSU phylogeny (Supp. Fig. 4)
+# 10. H1c - four-compartment LSU phylogeny (Supplementary Fig. 17)
 # ==============================================================================
 # Feature LSU tree of the fate universe with mean relative abundance in
 # volcanic soil, volcanic root, calcarenite soil and calcarenite root.
@@ -1053,16 +1042,12 @@ TREE    <- TREE_FILE
 MIN_ROB <- 3
 set.seed(1)
 
-# compartment palette (root darker, soil lighter; vol orange, cal purple)
-# manuscript palette: Volcanic green #82a877, Calcarenite gold #c8b661.
-# SOIL = solid fill (darker) ; ROOT = white fill with the substrate-coloured
-# outline. So within a substrate, soil is the filled bar and root is the hollow
-# bar in the same hue.
-vol_full <- "#82a877"; cal_full <- "#c8b661"
-# fill colours (soil solid, root white); border colours (root uses substrate hue)
-fill_cols   <- c(vol_full, "white",   cal_full, "white")     # vs, vr, cs, cr
-border_cols <- c(vol_full, vol_full,  cal_full, cal_full)    # root gets a coloured outline
-comp_cols   <- fill_cols                                     # legend uses fills
+# roots = filled bar with a thin black outline; soil = open bar with the
+# soil-type colour as outline (volcanic green, calcarenite gold)
+vol_full <- SOIL_FILL[["Volcanic"]]; cal_full <- SOIL_FILL[["Calcarenite"]]
+fill_cols   <- c("white",  vol_full, "white",  cal_full)     # vol soil, vol root, cal soil, cal root
+border_cols <- c(vol_full, "black",  cal_full, "black")
+border_lwd  <- c(1.6,      0.5,      1.6,      0.5)
 comp_labs   <- c("vol.\nsoil","vol.\nroot","cal.\nsoil","cal.\nroot")
 
 # sample sets
@@ -1125,7 +1110,7 @@ FR <- apply(RA, 2, frac)
 cat(sprintf("abundance scale: %.3f%% - %.1f%% (log10)\n", ra_floor, ra_max))
 
 # FIGURE: tree | 4 abundance-bar columns | labels
-pdf(file.path(HYP_OUT,"H1c_fourcompartment_phylogeny_LSUgated.pdf"),
+pdf(file.path(HYP_OUT,"FigS17_fourcompartment_phylogeny.pdf"),
     width=11, height=max(6, 0.16*N))
 # Two panels sharing the y-axis: narrow tree (left), wide data (right).
 layout(matrix(c(1,2), 1, 2), widths=c(0.26, 0.74))
@@ -1149,12 +1134,12 @@ XMAX  <- xlab + LABZONE
 plot(NA, xlim=c(0, XMAX), ylim=YL, axes=FALSE, xlab="", ylab="")
 wbar <- COLW
 
-# faint baselines + bars (soil solid, root hollow outline)
+# faint baselines + bars (root filled, soil open)
 for (j in 1:4) {
   segments(xcol[j], 0.5, xcol[j], N+0.5, col="grey90", lwd=.5)
   fr <- FR[, j]; ok <- !is.na(fr)
   rect(xcol[j], yt[ok]-0.42, xcol[j] + wbar*fr[ok], yt[ok]+0.42,
-       col=fill_cols[j], border=border_cols[j], lwd=1.6)
+       col=fill_cols[j], border=border_cols[j], lwd=border_lwd[j])
 }
 
 # column headers
@@ -1172,15 +1157,11 @@ for (j in 1:4) {
        cex=0.8, col="grey30")
 }
 text(mean(xcol[c(1,4)])+wbar/2, -4.2,
-     "mean relative abundance in roots / soil (%, shared log scale)",
+     "Mean relative abundance in roots or soil (%, shared log scale)",
      cex=0.92, col="grey30")
 
-mtext("H. forsteriana AMF across substrates", side=3, adj=0, line=1.6,
-      font=2, cex=1.0, outer=TRUE, at=0.02)
-mtext(sprintf("%d virtual taxa (H1c fate universe); soil = filled bar, root = outlined bar; missing bar = absent from that compartment",
-              N), side=3, adj=0, line=0.3, cex=0.62, col="grey40", outer=TRUE, at=0.02)
 dev.off()
-cat("wrote H1c_fourcompartment_phylogeny_LSUgated.pdf\n")
+cat("wrote FigS17_fourcompartment_phylogeny.pdf\n")
 
 # export the plotted matrix
 lab_str <- paste0(nice(tips), " (", tips, ")")
@@ -1195,7 +1176,7 @@ cat(sprintf("wrote H1c_fourcompartment_data.csv (%d VTs)\n", nrow(out)))
 
 
 # ==============================================================================
-# 11. H1c - retained-VT differential abundance (Supp. Fig. 5, Supp. Table 5)
+# 11. H1c - retained-VT differential abundance (Supplementary Fig. 18, Supplementary Table 11)
 # ==============================================================================
 # ALDEx2 (CLR, iqlr denominator, Wilcoxon, BH) on the 44 retained VTs only;
 # direction from raw relative abundance among retained VTs.
@@ -1270,7 +1251,7 @@ cat("\nwrote H1c_retained_DA.csv\n")
 
 
 
-# H1c_retained_DA_figure_FINAL.R  (Fig. S4)
+# Figure (Supplementary Fig. 18)
 # Differential abundance of the 44 RETAINED VTs between H. forsteriana roots on
 # volcanic vs calcarenite soil. Reads H1c_retained_DA.csv (from
 # H1c_retained_DA_FINAL.R). Effect (median CLR difference) on x, -log10(q) on y;
@@ -1321,4 +1302,105 @@ ggsave(file.path(HYP_OUT, "H1c_retained_DA_volcano_LSUgated.pdf"), p,
 cat(sprintf("wrote H1c_retained_DA_volcano_LSUgated.pdf | %d VTs, %d significant (%d cal, %d vol)\n",
             nrow(da), sum(da$sig), sum(da$sig & da$higher_on=="calcarenite"),
             sum(da$sig & da$higher_on=="volcanic")))
+})
+
+
+# ==============================================================================
+# 12. Soils - AM fungal DNA and VT richness (Supplementary Fig. 1)
+# ==============================================================================
+# Volcanic soils (under H. belmoreana and H. forsteriana) against calcarenite
+# soils (under H. forsteriana). a, AM fungal DNA by qPCR, as pg AM fungal DNA
+# per ug soil DNA (log scale). b, VT richness per soil sample, for soils with
+# at least 100 AM fungal reads. Two-sided Wilcoxon rank-sum tests. Soils are
+# open circles, coloured by the palm they were collected under.
+# Output: FigS1_soil_qPCR_richness.pdf
+local({
+suppressPackageStartupMessages(library(readxl))
+grp_levels <- c("Hb-vol", "Hf-vol", "Hf-cal")
+th <- function(base = 11) theme_nee(base) + theme(
+  axis.title = element_text(colour = "grey15", size = base),
+  plot.tag = element_text(face = "bold", size = base + 3))
+
+box2 <- function(d, ylab, tag, log = FALSE) {
+  d <- d[is.finite(d$val), ]
+  if (log) d <- d[d$val > 0, ]
+  d$soil  <- factor(d$soil, c("Volcanic", "Calcarenite"))
+  d$group <- factor(d$group, grp_levels)
+  w <- wilcox.test(val ~ soil, data = d)
+  cat(sprintf("panel %s: n = %d volcanic, %d calcarenite | medians %.3g, %.3g | P = %.3g\n", tag,
+              sum(d$soil == "Volcanic"), sum(d$soil == "Calcarenite"),
+              median(d$val[d$soil == "Volcanic"]), median(d$val[d$soil == "Calcarenite"]), w$p.value))
+  ytop  <- max(d$val)                                  # bar sits above the highest point
+  y_bar <- ytop * ifelse(log, 1.5, 1.07)
+  y_txt <- ytop * ifelse(log, 2.0, 1.13)
+  ggplot(d, aes(soil, val)) +
+    geom_boxplot(aes(group = soil), fill = SOIL_FILL[levels(d$soil)], width = .55, outlier.shape = NA,
+                 alpha = .3, colour = "grey30", linewidth = .4) +
+    geom_jitter(aes(colour = group), shape = 21, fill = "white", stroke = .9, size = 1.5,
+                width = .14, height = 0) +
+    scale_colour_manual(values = GRP_FILL[grp_levels], breaks = grp_levels, labels = GRP_LAB[1:3]) +
+    annotate("segment", x = 1, xend = 2, y = y_bar, yend = y_bar, colour = "grey30", linewidth = .4) +
+    annotate("text", x = 1.5, y = y_txt, label = sig_lab(w$p.value), size = 5, fontface = "bold") +
+    (if (log) scale_y_log10(limits = c(min(d$val) * 0.8, ytop * 2.8))
+     else     coord_cartesian(ylim = c(0, ytop * 1.2))) +
+    labs(x = NULL, y = ylab, tag = tag) + th()
+}
+
+## a: AM fungal DNA in soil (qPCR), soils of the parental palms only
+qs <- as.data.frame(read_excel(path.expand(SOIL_QPCR_FILE))); names(qs) <- trimws(names(qs))
+qs <- qs[tolower(trimws(qs$compartment)) == "soil" & qs$soil_type %in% c("Volcanic", "Calcarenite"), ]
+da <- data.frame(soil  = qs$soil_type,
+                 group = ifelse(qs$soil_type == "Calcarenite", "Hf-cal",
+                         ifelse(grepl("belmo", qs$species_collected, TRUE), "Hb-vol", "Hf-vol")),
+                 val   = as.numeric(qs[["ng AMF DNA/ng template DNA"]]) * 1e6)   # pg per ug soil DNA
+
+## b: VT richness per soil sample (metabarcoding), soils with >= 100 AM fungal reads
+sel <- md$sample_otu %in% colnames(vt_amf) & md$compartment == "soil" & md$group_chr %in% grp_levels
+Ms  <- as.matrix(vt_amf)[, md$sample_otu[sel]]; ms <- md[match(colnames(Ms), md$sample_otu), ]
+db  <- data.frame(soil = ifelse(ms$group_chr == "Hf-cal", "Calcarenite", "Volcanic"),
+                  group = ms$group_chr, val = colSums(Ms > 0), reads = colSums(Ms))
+db  <- db[db$reads >= 100, ]
+
+set.seed(1)
+pa <- box2(da, expression("AM fungal DNA (pg per " * mu * "g soil DNA, log scale)"), "a", log = TRUE)
+pb <- box2(db, "VT richness per soil sample", "b")
+fig <- (pa | pb) + plot_layout(guides = "collect") & theme(legend.position = "bottom")
+ggsave(file.path(HYP_OUT, "FigS1_soil_qPCR_richness.pdf"), fig, width = 8, height = 6)
+cat("wrote FigS1_soil_qPCR_richness.pdf\n")
+})
+
+
+# ==============================================================================
+# 13. Sequencing depth - VT richness against AM fungal reads (Supplementary Fig. 2)
+# ==============================================================================
+# VT richness per root against the number of AM fungal reads per root (log
+# scale), roots with at least 100 AM fungal reads; Spearman correlation.
+# Output: FigS2_VTrichness_vs_reads.pdf
+local({
+grp_levels <- names(GRP_FILL)
+sel  <- md$sample_otu %in% colnames(vt_amf) & md$compartment == "root" & md$group_chr %in% grp_levels
+M    <- as.matrix(vt_amf)[, md$sample_otu[sel]]
+meta <- md[match(colnames(M), md$sample_otu), ]
+d <- data.frame(reads = colSums(M), richness = colSums(M > 0),
+                group = factor(meta$group_chr, levels = grp_levels))
+d <- d[d$reads >= 100, ]
+
+print(table(d$group))
+ct <- cor.test(d$reads, d$richness, method = "spearman", exact = FALSE)
+cat(sprintf("Spearman rho = %.2f, P = %.2f, n = %d\n", ct$estimate, ct$p.value, nrow(d)))
+
+p <- ggplot(d, aes(reads, richness, fill = group)) +
+  geom_point(shape = 21, size = 4, colour = "black", stroke = 0.4) +
+  scale_x_log10(labels = scales::label_number(big.mark = ",")) +
+  scale_fill_manual(values = GRP_FILL, breaks = grp_levels, labels = GRP_LAB) +
+  labs(x = "AM fungal reads per root", y = "VT richness per root") +
+  theme_bw(base_size = 13, base_family = "Helvetica") +
+  theme(panel.grid = element_blank(), panel.border = element_rect(fill = NA, colour = "grey30", linewidth = .4),
+        axis.ticks = element_line(colour = "grey30", linewidth = .3),
+        axis.text = element_text(colour = "grey20"), axis.title = element_text(colour = "grey15"),
+        legend.title = element_blank(), legend.position = "right", legend.text.align = 0,
+        axis.title.x = element_text(margin = margin(t = 8)),
+        plot.margin  = margin(t = 6, r = 8, b = 14, l = 8))
+ggsave(file.path(HYP_OUT, "FigS2_VTrichness_vs_reads.pdf"), p, width = 9, height = 5.8)
+cat("wrote FigS2_VTrichness_vs_reads.pdf\n")
 })

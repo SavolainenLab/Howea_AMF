@@ -8,42 +8,46 @@ Code for the dual RNA-seq analyses (palm and arbuscular mycorrhizal fungi, AMF).
 |---|---|---|
 | `WP2_01_upstream_pipeline.sh` | 01–08 | Read trimming, alignment to the *Howea forsteriana* transcriptome, DIAMOND assignment of the non-palm reads to AMF |
 | `WP2_02_count_matrices.sh` | 09–21 | AMF and palm count matrices, the filtered palm DESeq2 object, symbiosis-toolkit orthologue search, palm and AMF eggNOG annotation, AMF orthologous-group map |
-| `WP2_03_analysis.R` | 22–57 (with 43b–43d) | Every analysis, figure and table in the paper |
+| `WP2_03_analysis.R` | 22–57 (with 43b–43d and 52a–52e) | Every analysis, figure and table in the paper |
 | `data/` | | Small input files (see below) |
 
 Run everything from a project directory on the HPC; the paths below are relative to it.
 
 Steps are numbered in the order they ran, and each step reads only the outputs of earlier steps. Under each script heading, `(HPC: ...)` gives the name the script ran under on the Imperial College London HPC. Output folders keep those names, because later steps read from them.
 
-All jobs ran on the Imperial College London HPC (PBS Pro). Shell steps are PBS job scripts. `WP2_03_analysis.R` is one R file divided into sections; set `ROOT` at the top to the project directory. Step 23 ran as a PBS array of 20 chunks; set `N_CHUNK=1` to run it in one process.
+All jobs ran on the Imperial College London HPC (PBS Pro). Shell steps are PBS job scripts. `WP2_03_analysis.R` is one R file divided into sections; set `ROOT` at the top to the project directory. Step 23 ran as a PBS array of 20 chunks; set `N_CHUNK=1` to run it in one process. Steps 52b and 52d each ran as a PBS array of 50 jobs (`#PBS -J 1-50`), 20 replicates per job, with the job index read from `PBS_ARRAY_INDEX`.
 
 ## Manuscript items
 
 | Item | Step |
 |---|---|
 | Fig. 4 — palm ordination | 32 |
-| Fig. 5 — correlograms of the 306 palm–AMF pairs | 45 |
-| Suppl. Fig. 7 — COG composition, four panels | 31 |
-| Suppl. Fig. 8 — symbiosis genes in the species contrast | 27 |
-| Suppl. Fig. 9 — AMF ordination | 35 |
-| Suppl. Fig. 10 — AMF reads, accessions and orthologous groups per palm gene | 40 |
-| Suppl. Fig. 11 — per-taxon AMF expression shifts | 36–39 |
-| Suppl. Fig. 12 — COG composition of the correlated palm transcripts | 47 |
-| Suppl. Fig. 13 — hybrid genotypes (triangle plot) | 48–49 |
-| Suppl. Fig. 14 — colonisation and VT richness of hybrid roots | 50 |
-| Suppl. Fig. 15 — symbiosis genes in hybrids | 53 |
-| Suppl. Fig. 16 — transgressive expression, palm (a, b) and AMF (c, d) | 52, 54 |
-| Suppl. Fig. 17 — AMF measures per palm gene in hybrids | 51 |
-| Suppl. Fig. 18 — ordination of parents and hybrids | 55 |
-| Suppl. Table 8 — libraries | 56–57 |
-| Suppl. Table 9 — COG categories of the species-DE transcripts | 30 |
-| Suppl. Table 10 — the 306 palm–AMF pairs | 46 |
-| Suppl. Table 11 — hybrid genotypes | 48 |
-| Suppl. Table 12 — transgressive expression | 52 |
+| Supplementary Fig. 3 — COG composition, four panels | 31 |
+| Supplementary Fig. 4 — symbiosis genes in the species contrast | 27 |
+| Supplementary Fig. 5 — AMF ordination | 35 |
+| Supplementary Fig. 6 — hybrid genotypes (triangle plot) | 48–49 |
+| Supplementary Fig. 7 — colonisation and VT richness of hybrid roots | 50 |
+| Supplementary Fig. 8 — transgressive expression of the symbiosis genes | 52 |
+| Supplementary Fig. 9 — transgressive expression of the correlated palm transcripts (a, b) and AMF accessions (c, d) | 52, 54 |
+| Supplementary Fig. 12 — per-taxon AMF expression shifts | 36–39 |
+| Supplementary Fig. 13 — AMF reads, accessions and orthologous groups per palm transcript | 40 |
+| Supplementary Fig. 14 — the same measures in hybrids | 51 |
+| Supplementary Fig. 19 — all-pairs correlation distributions in the two species | 43d |
+| Supplementary Fig. 20 — COG composition of the correlated palm transcripts | 47 |
+| Supplementary Table 1 — transgressive expression | 52, 52a–52e |
+| Supplementary Table 5 — libraries | 56–57 |
+| Supplementary Table 7 — the 306 palm–AMF pairs | 46 |
+| Supplementary Table 8 — hybrid genotypes | 48 |
+| Supplementary Table 12 — COG categories of the species-DE transcripts | 30 |
 | Differential expression, palm and AMF; permutation null | 22–24 |
 | Symbiosis toolkit, gene level (species, soil) | 25–29 |
 | Palm–AMF correlations | 41–44 |
+| Transgressive expression against chance: backcrosses against F1 hybrids, per-tree counts, bootstrap and randomisation test | 52a–52e |
 | Co-expression tests against chance (Supplementary Note 9): number of pairs, the 206 × 176 block in *H. belmoreana*, all-pairs distributions | 43b–43d |
+
+Three steps produce figures that are not in the paper: 45 (correlograms of the 306 pairs), 53 (symbiosis-gene transcripts ordered by pathway position) and 55 (ordination of parents and hybrids). The re-pairing null at the end of step 43 is also not reported; the tests reported are steps 43b–43d.
+
+Figures that show the sample groups use the colour scheme given in the [repository README](../README.md#3-instructions-for-use).
 
 ## Input data
 
@@ -67,7 +71,7 @@ Place each file in the project directory as shown, decompressing `.gz` files whe
 | `confirm.csv` | `./` |
 | `../WP1_metabarcoding/data/LSUgated_setup.RData` | `./` |
 
-`sample_metadata.tsv` gives, for each of the 30 libraries, the palm species, soil, group and a flag (`ok`, or `watch` for the three libraries with almost no palm reads: Samples 20, 22 and 30). `AMF_union_descendants.txt` lists the NCBI taxon IDs of the Glomeromycota subtree used to assign hits to AMF. `amf_acc_annotation.tsv` gives the genus, species, organism, protein name and gene names of each UniProt Glomeromycota accession. `Mtruncatula_proteins.fasta` is the *Medicago truncatula* proteome (MtrunA17r5.0); the two toolkit files hold the Medicago proteins of the Mateus et al. (2019) AM-induced gene set and the Delaux et al. (2013) symbiosis toolkit. `confirm.csv` is the WP1 sample sheet (one row per metabarcoding sample). It is used only for Suppl. Fig. 14 (step 50), together with two files kept with WP1: the root qPCR results and the metabarcoding workspace.
+`sample_metadata.tsv` gives, for each of the 30 libraries, the palm species, soil, group and a flag (`ok`, or `watch` for the three libraries with almost no palm reads: Samples 20, 22 and 30). `AMF_union_descendants.txt` lists the NCBI taxon IDs of the Glomeromycota subtree used to assign hits to AMF. `amf_acc_annotation.tsv` gives the genus, species, organism, protein name and gene names of each UniProt Glomeromycota accession. `Mtruncatula_proteins.fasta` is the *Medicago truncatula* proteome (MtrunA17r5.0); the two toolkit files hold the Medicago proteins of the Mateus et al. (2019) AM-induced gene set and the Delaux et al. (2013) symbiosis toolkit. `confirm.csv` is the WP1 sample sheet (one row per metabarcoding sample). It is used only for Supplementary Fig. 7 (step 50), together with two files kept with WP1: the root qPCR results and the metabarcoding workspace.
 
 ### From Zenodo (https://doi.org/10.5281/zenodo.24277619)
 

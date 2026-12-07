@@ -2,8 +2,8 @@
 # SCRIPTS FOR THE DUAL RNA-SEQ ANALYSES IN BALDUCCI ET AL. (2026)
 #
 #
-# Article title: Sympatric palms rewire their partnership with mycorrhizal
-#                fungi
+# Article title: The role of mycorrhizal fungi in sympatric speciation in
+#                plants
 #
 # Authors (scripts): Marco G. Balducci
 #
@@ -44,40 +44,57 @@
 #     24  permutation summary and figure
 #     25  palm orthologues of the Mateus et al. 2019 AM-induced gene set
 #     26  palm orthologues of the Delaux et al. 2013 symbiosis toolkit
-#     27  toolkit orthologues in the species contrast; MA plot (Suppl. Fig. 8)
+#     27  toolkit orthologues in the species contrast; MA plot (Supplementary Fig. 4)
 #     28  toolkit genes tested at gene level, species contrast
 #     29  toolkit genes tested at gene level, soil contrast
-#     30  COG composition of the species-DE palm transcripts (Suppl. Table 9)
-#     31  COG composition figure, four panels (Suppl. Fig. 7)
+#     30  COG composition of the species-DE palm transcripts (Supplementary Table 12)
+#     31  COG composition figure, four panels (Supplementary Fig. 3)
 #     32  palm ordination and PERMANOVA (Fig. 4)
 #     33  shared inputs for H2b and H2c
 #     34  union accession set (H2b)
-#     35  AMF ordination and PERMANOVA (Suppl. Fig. 9)
+#     35  AMF ordination and PERMANOVA (Supplementary Fig. 5)
 #     36  DE within AMF genera, with permutation null
 #     37  DE within AMF families, with permutation null
 #     38  Wilcoxon intervals for the per-taxon shifts
-#     39  forest plot of the per-taxon shifts (Suppl. Fig. 11)
-#     40  AMF reads, accessions and orthologous groups per palm gene (Suppl. Fig. 10)
+#     39  forest plot of the per-taxon shifts (Supplementary Fig. 12)
+#     40  AMF reads, accessions and orthologous groups per palm transcript
+#         (Supplementary Fig. 13)
 #     41  correlation matrices per group (H2c)
 #     42  per-pair Pearson correlation with BH; the 306 pairs
 #     43  the pairs in each parent group
 #     43b test of the number of pairs against library re-pairings
 #     43c the 206 x 176 block in H. belmoreana against random sets
 #     43d all-pairs |r| distributions, H. forsteriana vs H. belmoreana
+#         (Supplementary Fig. 19)
 #     44  per-group correlations of the 306 pairs
-#     45  correlograms of the 306 pairs (Fig. 5)
-#     46  supplementary table of the pairs (Suppl. Table 10)
-#     47  COG composition of the correlated palm transcripts (Suppl. Fig. 12)
-#     48  hybrid genotypes from RNA-seq SNPs (Suppl. Table 11)
-#     49  triangle plot of the hybrids (Suppl. Fig. 13)
-#     50  colonisation and VT richness of hybrid roots (Suppl. Fig. 14)
-#     51  AMF measures per palm gene in hybrids (Suppl. Fig. 17)
-#     52  palm transgressive expression in hybrids (Suppl. Table 12, Fig. 16a,b)
-#     53  symbiosis-gene transcripts in hybrids (Suppl. Fig. 15)
-#     54  AMF transgressive expression in hybrids (Suppl. Fig. 16c,d)
-#     55  palm and AMF ordination of parents and hybrids (Suppl. Fig. 18)
+#     45  correlograms of the 306 pairs (not in the paper)
+#     46  supplementary table of the pairs (Supplementary Table 7)
+#     47  COG composition of the correlated palm transcripts (Supplementary Fig. 20)
+#     48  hybrid genotypes from RNA-seq SNPs (Supplementary Table 8)
+#     49  triangle plot of the hybrids (Supplementary Fig. 6)
+#     50  colonisation and VT richness of hybrid roots (Supplementary Fig. 7)
+#     51  AMF measures per palm transcript in hybrids (Supplementary Fig. 14)
+#     52  palm transgressive expression in hybrids (Supplementary Table 1;
+#         Supplementary Figs 8 and 9a,b)
+#     52a transgressive transcripts: backcrosses against F1 hybrids; per-tree
+#         counts outside the parental range
+#     52b bootstrap over libraries of the transgressive proportions (PBS array)
+#     52c bootstrap summary
+#     52d randomisation test of the transgressive proportions (PBS array)
+#     52e randomisation summary (Supplementary Table 1)
+#     53  symbiosis-gene transcripts in hybrids by pathway position (figure not
+#         in the paper)
+#     54  AMF transgressive expression in hybrids (Supplementary Fig. 9c,d)
+#     55  palm and AMF ordination of parents and hybrids (not in the paper)
 #     56  palm counts for all 30 libraries (for the library table)
-#     57  library table (Suppl. Table 8)
+#     57  library table (Supplementary Table 5)
+#
+#   Colours. Figures that show the sample groups use one scheme throughout the
+#   paper: H. belmoreana "#1b4332" (dark green), H. forsteriana on volcanic
+#   soil "#82a877" (green), H. forsteriana on calcarenite "#c8b661" (gold),
+#   hybrids "#8a63a8" (purple) and, where hybrid classes are separated, F1
+#   hybrids "#d46a9f" (pink) and backcrosses "#8a63a8". Points are filled
+#   circles with a black outline.
 #
 #   Script names below are the release names; the name each script ran under
 #   on the HPC is given beneath it.
@@ -114,9 +131,11 @@
 #     364_roger_published_rule/, 367_roger_block_in_hb/, 363_distributions_exact/,
 #     282_correlogram_three/, 346_supp_table/, 312_cog_fisher/
 #   - 292_rna_genotypes/, 326_triangle_hybrids/, 295_amf_share_hybrids/,
-#     329_h3b_inheritance/, 319_toolkit_hybrids/, 330_h3b_amf_outside_parents/,
+#     329_h3b_inheritance/, 359_h3b_roger_tests/, 358_h3b_bootstrap/,
+#     360_h3b_bootstrap_summary/, 361_h3b_label_permutation/,
+#     362_h3b_permutation_summary/, 319_toolkit_hybrids/, 330_h3b_amf_outside_parents/,
 #     293_pca_two_versions/, H3a_colonisation_richness/
-#   - 316_host_counts_rebuilt/, 348_sample_table/ (Suppl. Table 8)
+#   - 316_host_counts_rebuilt/, 348_sample_table/ (Supplementary Table 5)
 #   - 204_union_t25/, 324_amf_pca_h2b/, 331_genus_union/, 332_family_union/,
 #     334_union_intervals/, 333_forest_union/
 ################################################################################
@@ -1045,23 +1064,26 @@ fwrite(star_de, file.path(OUT, "per_category_de.tsv"), sep = "\t"); fwrite(star_
 C <- fish(long_dir, "set", FALSE); D <- fish(long_dir, "set", TRUE)
 for (n in c("A","B","C","D")) { x <- get(n); say("panel %s: %d categories, P = %.4f", n, x$n_cat, x$p) }
 
-FILL_DE  <- c(`Differentially expressed` = "#0F7BA2", `Not differentially expressed` = "grey75")
-FILL_DIR <- c(`Higher in H. forsteriana` = "#0F7BA2", `Higher in H. belmoreana` = "#8C2155")
-bars <- function(x, fill, ref, sub_txt, stars = NULL) {
+## colours: grey for differentially expressed vs not; the two greens for the species
+FILL_DE  <- c(`Differentially expressed` = "grey35", `Not differentially expressed` = "grey85")
+FILL_DIR <- c(`Higher in H. forsteriana` = "#82a877", `Higher in H. belmoreana` = "#1b4332")
+LAB_DIR  <- c(`Higher in H. forsteriana` = expression("Higher in" ~ italic("H. forsteriana")),
+              `Higher in H. belmoreana`  = expression("Higher in" ~ italic("H. belmoreana")))
+bars <- function(x, fill, ref, sub_txt, stars = NULL, labels = waiver()) {
   pl <- copy(x$pl)
   ord <- pl[set == ref][order(pct), category]
   lv <- unique(c(setdiff(ord, EXTRA), intersect(EXTRA, ord)))
   pl[, category := factor(category, levels = lv)]
   lab <- if (is.null(stars)) NULL else merge(pl[, .(pct = max(pct)), by = category], stars[star != ""], by = "category")
   ggplot(pl, aes(pct, category, fill = set)) +
-    geom_col(position = position_dodge(width = 0.75), width = 0.7, colour = "grey25", linewidth = 0.2) +
+    geom_col(position = position_dodge(width = 0.75), width = 0.7, colour = "black", linewidth = 0.25) +
     { if (!is.null(lab) && nrow(lab)) geom_text(data = lab, aes(x = pct + 0.6, y = category, label = star),
         inherit.aes = FALSE, size = 3.4, hjust = 0, vjust = 0.75, colour = "grey15") } +
-    scale_fill_manual(values = fill, name = NULL) +
+    scale_fill_manual(values = fill, labels = labels, name = NULL) +
     scale_x_continuous(limits = c(0, 25), breaks = seq(0, 25, 5), expand = expansion(mult = c(0, 0.02)), oob = scales::squish) +
     labs(x = "Per cent of transcripts", y = NULL, subtitle = sub_txt, caption = "* BH-adjusted P < 0.05, ** < 0.01, *** < 0.001, per category") +
     theme_classic(base_size = 9) +
-    theme(legend.position = "bottom", legend.text = element_text(size = 7.5),
+    theme(legend.position = "bottom", legend.text = element_text(size = 7.5), legend.text.align = 0,
           plot.subtitle = element_text(size = 8, colour = "grey25"))
 }
 pfmt <- function(p) ifelse(p < 0.001, "< 0.001", sprintf("%.3f", p))
@@ -1069,8 +1091,8 @@ sub_de  <- sprintf("Fisher's exact test on named categories, %d categories: P = 
 sub_dir <- sprintf("Fisher's exact test on named categories, %d categories: P = %s", D$n_cat, pfmt(D$p))
 p <- (bars(A, FILL_DE, "Not differentially expressed", sub_de) |
       bars(B, FILL_DE, "Not differentially expressed", sub_de, star_de)) /
-     (bars(C, FILL_DIR, "Higher in H. belmoreana", sub_dir) |
-      bars(D, FILL_DIR, "Higher in H. belmoreana", sub_dir)) +
+     (bars(C, FILL_DIR, "Higher in H. belmoreana", sub_dir, labels = LAB_DIR) |
+      bars(D, FILL_DIR, "Higher in H. belmoreana", sub_dir, labels = LAB_DIR)) +
      plot_annotation(tag_levels = "a")
 ggsave(file.path(OUT, "A_cog_four_panels.pdf"), p, width = 12, height = 11, device = pdf)
 
@@ -1103,10 +1125,11 @@ suppressMessages({ library(data.table); library(matrixStats); library(DESeq2)
 OUT <- "320_palm_pca_h2a"; dir.create(OUT, showWarnings = FALSE)
 say <- function(...) cat(sprintf(...), "\n", sep = "")
 BIOL <- c("for_vol", "for_cal", "bel_vol")
-COL <- c(for_vol = "#0F7BA2", for_cal = "#E8A33D", bel_vol = "#8C2155")
-LAB <- c(for_vol = expression(italic("H. forsteriana")~", volcanic"),
-         for_cal = expression(italic("H. forsteriana")~", calcarenite"),
-         bel_vol = expression(italic("H. belmoreana")~", volcanic"))
+SHOW <- c("bel_vol", "for_vol", "for_cal")          # legend order
+COL <- c(bel_vol = "#1b4332", for_vol = "#82a877", for_cal = "#c8b661")
+LAB <- c(bel_vol = expression(italic("H. belmoreana")~", volcanic"),
+         for_vol = expression(italic("H. forsteriana")~", volcanic"),
+         for_cal = expression(italic("H. forsteriana")~", calcarenite"))
 
 md <- fread("sample_metadata.tsv")[flag == "ok" & group %in% BIOL]
 hp <- fread("22_host_counts/host_transcript_counts.tsv", colClasses = list(character = "transcript"))
@@ -1136,15 +1159,15 @@ fwrite(data.table(panel = c("a","b","c"), libraries = c(nrow(A$co), nrow(B$co), 
                   p = c(A$p, B$p, C$p), dispersion_p = c(A$disp, B$disp, C$disp)),
        file.path(OUT, "stats.tsv"), sep = "\t")
 
-draw <- function(r, lab) {
-  r$co[, group := factor(group, levels = BIOL)]
+draw <- function(r) {
+  r$co[, group := factor(group, levels = SHOW)]
   ggplot(r$co, aes(PC1, PC2)) +
     geom_hline(yintercept = 0, colour = "grey92", linewidth = 0.3) +
     geom_vline(xintercept = 0, colour = "grey92", linewidth = 0.3) +
-    geom_point(aes(fill = group), shape = 21, size = 3.2, colour = "grey20", stroke = 0.4) +
+    geom_point(aes(fill = group), shape = 21, size = 3.2, colour = "black", stroke = 0.4) +
     scale_fill_manual(values = COL, labels = LAB, name = NULL, drop = TRUE) +
     labs(x = sprintf("PC1 (%.0f%%)", r$ve[1]), y = sprintf("PC2 (%.0f%%)", r$ve[2]),
-         subtitle = sprintf("%s\nPERMANOVA R\u00b2 = %.2f, P = %.3f", lab, r$R2, r$p)) +
+         subtitle = sprintf("PERMANOVA R\u00b2 = %.2f, P = %.3f", r$R2, r$p)) +
     theme_bw(base_size = 10) +
     theme(aspect.ratio = 1,
           panel.grid = element_blank(),
@@ -1152,7 +1175,7 @@ draw <- function(r, lab) {
           legend.position = "bottom", legend.text = element_text(size = 8.5),
           plot.subtitle = element_text(size = 8.5, colour = "grey25", lineheight = 1.2))
 }
-p <- (draw(A, "") | draw(B, "") | draw(C, "")) + plot_annotation(tag_levels = "a")
+p <- (draw(A) | draw(B) | draw(C)) + plot_annotation(tag_levels = "a")
 ggsave(file.path(OUT, "A_palm_pca.pdf"), p, width = 13, height = 4.8, device = pdf)
 say(""); say("Wrote %s/", OUT)
 
@@ -1426,10 +1449,11 @@ MATRIX <- "original"
 OUT <- "324_amf_pca_h2b"; dir.create(OUT, showWarnings = FALSE)
 say <- function(...) cat(sprintf(...), "\n", sep = "")
 BIOL <- c("for_vol", "for_cal", "bel_vol")
-COL <- c(for_vol = "#0F7BA2", for_cal = "#E8A33D", bel_vol = "#8C2155")
-LAB <- c(for_vol = expression(italic("H. forsteriana")~", volcanic"),
-         for_cal = expression(italic("H. forsteriana")~", calcarenite"),
-         bel_vol = expression(italic("H. belmoreana")~", volcanic"))
+SHOW <- c("bel_vol", "for_vol", "for_cal")          # legend order
+COL <- c(bel_vol = "#1b4332", for_vol = "#82a877", for_cal = "#c8b661")
+LAB <- c(bel_vol = expression(italic("H. belmoreana")~", volcanic"),
+         for_vol = expression(italic("H. forsteriana")~", volcanic"),
+         for_cal = expression(italic("H. forsteriana")~", calcarenite"))
 
 md <- fread("sample_metadata.tsv")[flag == "ok" & group %in% BIOL]
 A <- readRDS("172_inputs/inputs.rds")$amf
@@ -1466,11 +1490,11 @@ fwrite(data.table(panel = c("a","b","c"), matrix = MATRIX,
        file.path(OUT, sprintf("stats_%s.tsv", MATRIX)), sep = "\t")
 
 draw <- function(r) {
-  r$co[, group := factor(group, levels = BIOL)]
+  r$co[, group := factor(group, levels = SHOW)]
   ggplot(r$co, aes(PC1, PC2)) +
     geom_hline(yintercept = 0, colour = "grey92", linewidth = 0.3) +
     geom_vline(xintercept = 0, colour = "grey92", linewidth = 0.3) +
-    geom_point(aes(fill = group), shape = 21, size = 3.2, colour = "grey20", stroke = 0.4) +
+    geom_point(aes(fill = group), shape = 21, size = 3.2, colour = "black", stroke = 0.4) +
     scale_fill_manual(values = COL, labels = LAB, name = NULL, drop = TRUE) +
     labs(x = sprintf("PC1 (%.0f%%)", r$ve[1]), y = sprintf("PC2 (%.0f%%)", r$ve[2])) +
     theme_bw(base_size = 10) +
@@ -2129,10 +2153,10 @@ OUT   <- "271_amf_share"
 dir.create(OUT, showWarnings = FALSE)
 
 GRP <- data.table(
-  group  = c("for_vol", "for_cal", "bel_vol"),
-  label  = c("H. forsteriana\nvolcanic", "H. forsteriana\ncalcarenite",
-             "H. belmoreana\nvolcanic"),
-  colour = c("#0F7BA2", "#E8A33D", "#8C2155"))
+  group  = c("bel_vol", "for_vol", "for_cal"),
+  label  = c("H. belmoreana\nvolcanic", "H. forsteriana\nvolcanic",
+             "H. forsteriana\ncalcarenite"),
+  colour = c("#1b4332", "#82a877", "#c8b661"))
 cols <- setNames(GRP$colour, GRP$label)
 
 say <- function(...) cat(sprintf(...), "\n", sep = "")
@@ -2196,9 +2220,9 @@ print(d[, .(sample, group, amf_reads, palm_reads,
             detected_ratio = round(detected_ratio, 3))][order(group)])
 
 ## ------------------------------------------------------------------ tests
-MEASURES <- c(og_detected_ratio = "AMF orthologous groups detected / palm genes detected",
-              detected_ratio = "AMF accessions detected / palm genes detected",
-              read_ratio = "AMF reads / palm reads")
+MEASURES <- c(read_ratio = "AMF reads / palm reads",
+              detected_ratio = "AMF accessions detected / palm transcripts detected",
+              og_detected_ratio = "AMF orthologous groups detected / palm transcripts detected")
 
 res <- rbindlist(lapply(names(MEASURES), function(v) {
   x <- d[[v]]
@@ -2230,9 +2254,9 @@ pl <- melt(d[, c("sample", "label", names(MEASURES)), with = FALSE],
            id.vars = c("sample", "label"), variable.name = "variable",
            value.name = "value")
 pl <- merge(pl, res[, .(variable, measure, kruskal_p)], by = "variable")
-UNITS <- c(og_detected_ratio = "AMF orthologous groups per palm gene",
-           detected_ratio    = "AMF accessions per palm gene",
-           read_ratio        = "AMF reads per palm read",
+UNITS <- c(og_detected_ratio = "AM fungal orthologous groups per palm transcript",
+           detected_ratio    = "AM fungal accessions per palm transcript",
+           read_ratio        = "AM fungal reads per palm read",
            pct_amf_of_total  = "per cent")
 pl[, panel := sprintf("%s\nKruskal-Wallis p = %.2f", measure, kruskal_p)]
 pl[, ylab := UNITS[as.character(variable)]]
@@ -2241,15 +2265,15 @@ panels <- lapply(names(MEASURES), function(v) {
   x <- pl[variable == v]
   kp <- res[variable == v, kruskal_p]
   ggplot(x, aes(label, value, fill = label)) +
-    geom_boxplot(width = 0.55, outlier.shape = NA, alpha = 0.35,
-                 linewidth = 0.35) +
-    geom_point(shape = 21, size = 2.2, colour = "grey20", stroke = 0.3,
+    geom_boxplot(width = 0.55, outlier.shape = NA, alpha = 0.3,
+                 colour = "grey30", linewidth = 0.4) +
+    geom_point(shape = 21, size = 2.2, colour = "black", stroke = 0.3,
                position = position_jitter(width = 0.12, height = 0, seed = 1)) +
     scale_fill_manual(values = cols, guide = "none") +
     scale_x_discrete(labels = function(z) parse(text = sprintf(
       "atop(italic('%s'), '(%s)')",
-      sub("\n.*$", "", z),
-      sub("^volcanic$", "volcanic soil", sub("^.*\n", "", z))))) +
+      sub("H. belmoreana", "H. b", sub("H. forsteriana", "H. f", sub("\n.*$", "", z))),
+      sub("^.*\n", "", z)))) +
     scale_y_continuous(expand = expansion(mult = 0.12)) +
     labs(x = NULL, y = UNITS[[v]]) +
     theme_bw(base_size = 10) +
@@ -3029,33 +3053,36 @@ xu <- br[-1]; xl <- br[-length(br)]
 sv_fv <- 1 - c(0, c_fv[-length(c_fv)])
 sv_bv <- 1 - c(0, c_bv[-length(c_bv)])
 q95 <- c(quantile(abs(r_fv), .95), quantile(abs(r_bv), .95))
-col_f <- "#0F7BA2"; col_b <- "#8C2155"
+col_f <- "#82a877"; col_b <- "#1b4332"      # H. forsteriana green, H. belmoreana dark green
 
+LWD <- 2.4
+leg <- as.expression(c(
+  bquote(italic("H. forsteriana") ~ "(median" ~ .(sprintf("%.2f", median(abs(r_fv)))) * ", 95th" ~ .(sprintf("%.2f", q95[1])) * ")"),
+  bquote(italic("H. belmoreana")  ~ "(median" ~ .(sprintf("%.2f", median(abs(r_bv)))) * ", 95th" ~ .(sprintf("%.2f", q95[2])) * ")")))
 draw <- function() {
-  par(mfrow = c(1, 2), mar = c(4.3, 5.8, 2.6, 1), las = 1)
-  plot(xu, c_fv, type = "l", lwd = 2, col = col_f, xlim = c(0, 1), ylim = c(0, 1),
-       xlab = "Absolute correlation |r|", ylab = "Cumulative proportion of pairs",
-       main = "a  All pairs", adj = 0)
-  lines(xu, c_bv, lwd = 2, col = col_b)
+  par(mfrow = c(1, 2), mar = c(5, 5.8, 2.6, 1), las = 1)
+  plot(xu, c_fv, type = "l", lwd = LWD, col = col_f, xlim = c(0, 1), ylim = c(0, 1),
+       xlab = "Absolute correlation |r|", ylab = "Cumulative proportion of pairs")
+  title("a", adj = 0)
+  lines(xu, c_bv, lwd = LWD, col = col_b)
   abline(h = 0.95, lty = 3, col = "grey50")
-  segments(q95, 0, q95, 0.95, lty = 3, col = c(col_f, col_b))
+  segments(q95, 0, q95, 0.95, lty = 3, col = "grey50")
   text(0.02, 0.97, "95th percentile", adj = 0, cex = 0.8, col = "grey30")
-  legend("bottomright", bty = "n", lwd = 2, col = c(col_f, col_b), cex = 0.85,
-         legend = c(sprintf("H. forsteriana (median %.2f, 95th %.2f)",
-                            median(abs(r_fv)), q95[1]),
-                    sprintf("H. belmoreana (median %.2f, 95th %.2f)",
-                            median(abs(r_bv)), q95[2])))
+  legend("bottomright", bty = "n", lwd = LWD, col = c(col_f, col_b), cex = 0.85, seg.len = 3,
+         legend = leg)
   ok <- xl >= 0.8 & sv_fv > 0 & sv_bv > 0
-  plot(xl[ok], sv_fv[ok], type = "l", lwd = 2, col = col_f, log = "y",
-       ylim = range(c(sv_fv[ok], sv_bv[ok])),
-       xlab = "Absolute correlation |r|", ylab = "",
-       main = "b  Upper tail", adj = 0)
-  title(ylab = "Proportion of pairs at or above |r|", line = 4.4)
-  lines(xl[ok], sv_bv[ok], lwd = 2, col = col_b)
+  plot(xl[ok], sv_fv[ok], type = "l", lwd = LWD, col = col_f, log = "y",
+       ylim = range(c(sv_fv[ok], sv_bv[ok])), yaxt = "n",
+       xlab = "Absolute correlation |r|", ylab = "")
+  at <- 10^(-1:-6); at <- at[at >= min(c(sv_fv[ok], sv_bv[ok]))]
+  axis(2, at = at, labels = parse(text = sprintf("10^%d", round(log10(at)))))
+  title("b", adj = 0)
+  title(ylab = "Proportion of pairs at or above |r|", line = 4.2)
+  lines(xl[ok], sv_bv[ok], lwd = LWD, col = col_b)
   legend("bottomleft", bty = "n", cex = 0.85,
          legend = sprintf("Kolmogorov-Smirnov D = %.3f", kt$statistic))
 }
-pdf(file.path(OUT, "distributions.pdf"), width = 10, height = 4.6); draw(); dev.off()
+pdf(file.path(OUT, "distributions.pdf"), width = 10, height = 4.8); draw(); dev.off()
 
 say(""); say("Wrote %s/", OUT)
 
@@ -3227,7 +3254,7 @@ say(""); say("Wrote %s/", OUT)
 # 45_correlogram.R
 # (HPC: 282_correlogram_three.R)
 # ==============================================================================
-# Fig. 5. Correlograms of the 176 AMF accessions against the 206 palm
+# Not in the paper. Correlograms of the 176 AMF accessions against the 206 palm
 # transcripts of the 306 pairs, one panel per parent group (Pearson r; VST palm,
 # CLR AMF, within the group). Rows and columns are clustered once, on
 # H. forsteriana volcanic (average linkage on 1 - r), and that order is held in
@@ -3581,7 +3608,7 @@ say(""); say("Wrote %s/", OUT)
 # H. forsteriana (13) and H. belmoreana (6) parents (403 sites), oriented so the
 # counted allele is the H. forsteriana one. Hybrid index = proportion of
 # H. forsteriana alleles; heterozygosity = proportion of markers with one allele
-# from each parent. Writes rna_genotypes.tsv (Supplementary Table 11), read by
+# from each parent. Writes rna_genotypes.tsv (Supplementary Table 8), read by
 # every step below.
 
 suppressMessages({ library(vcfR); library(data.table) })
@@ -3644,7 +3671,7 @@ say(""); say("Wrote %s/", OUT)
 # 49_triangle.R
 # (HPC: 326_triangle_hybrids.R)
 # ==============================================================================
-# Supplementary Fig. 13. Triangle plot of hybrid index against interclass
+# Supplementary Fig. 6. Triangle plot of hybrid index against interclass
 # heterozygosity for the nine genotyped hybrid trees, coloured by how each is
 # used.
 
@@ -3666,11 +3693,11 @@ d[, cls := factor(cls, levels = LEV)]
 fwrite(d[order(cls, sample)], file.path(OUT, "A_triangle_hybrids.tsv"), sep = "\t")
 print(d[order(cls, sample)])
 
-COL <- c(F1 = "#1B9E77", BC1 = "#7570B3", forsteriana = "#F2C14E", excluded = "grey70")
-LAB <- c(F1 = expression(F[1] ~ "(included)"),
-         BC1 = expression("Backcross to" ~ italic("H. belmoreana") ~ "(included)"),
+COL <- c(F1 = "#d46a9f", BC1 = "#8a63a8", forsteriana = "#82a877", excluded = "grey75")
+LAB <- c(F1 = expression(F[1] ~ "hybrid"),
+         BC1 = expression("Backcross to" ~ italic("H. belmoreana")),
          forsteriana = expression("Genotyped as" ~ italic("H. forsteriana") ~ "(excluded)"),
-         excluded = expression("F2-like, too few palm reads (excluded)"))
+         excluded = expression(F[2] * "-like, too few palm reads (excluded)"))
 
 tri <- data.table(x = c(0, 0.5, 1, 0), y = c(0, 1, 0, 0))
 p <- ggplot(d, aes(hybrid_index, heterozygosity)) +
@@ -3679,7 +3706,7 @@ p <- ggplot(d, aes(hybrid_index, heterozygosity)) +
   annotate("text", x = 0.5,  y = 0.44, label = "F[2]",  parse = TRUE, size = 3, colour = "grey45") +
   annotate("text", x = 0.19, y = 0.53, label = "BC[1]", parse = TRUE, size = 3, colour = "grey45") +
   annotate("text", x = 0.81, y = 0.53, label = "BC[1]", parse = TRUE, size = 3, colour = "grey45") +
-  geom_point(aes(fill = cls), shape = 24, size = 3.6, colour = "grey20", stroke = 0.4) +
+  geom_point(aes(fill = cls), shape = 21, size = 3.6, colour = "black", stroke = 0.4) +
   geom_text(aes(label = id), size = 2.5, colour = "grey25", nudge_x = 0.035, hjust = 0) +
   coord_fixed(ratio = 1) +
   scale_fill_manual(values = COL, labels = LAB, limits = LEV, name = NULL) +
@@ -3687,13 +3714,11 @@ p <- ggplot(d, aes(hybrid_index, heterozygosity)) +
                      labels = c(expression(italic("H. belmoreana")), "0.5",
                                 expression(italic("H. forsteriana")))) +
   scale_y_continuous(limits = c(-0.02, 1.1), breaks = c(0, 0.5, 1)) +
-  labs(x = "Hybrid index", y = "Interclass heterozygosity",
-       caption = "Sample_22 could not be genotyped and is not shown.") +
+  labs(x = "Hybrid index", y = "Interclass heterozygosity") +
   theme_classic(base_size = 10) +
   theme(axis.text = element_text(colour = "black"),
-        legend.position = "right", legend.text.align = 0,
-        plot.caption = element_text(size = 7.5, colour = "grey30", hjust = 0)) +
-  guides(fill = guide_legend(override.aes = list(shape = 24, size = 3.6)))
+        legend.position = "right", legend.text.align = 0) +
+  guides(fill = guide_legend(override.aes = list(shape = 21, size = 3.6)))
 ggsave(file.path(OUT, "A_triangle_hybrids.pdf"), p, width = 8, height = 4.6, device = pdf)
 cat("Wrote", OUT, "\n")
 
@@ -3703,7 +3728,7 @@ cat("Wrote", OUT, "\n")
 # 50_colonisation_richness.R
 # (source: FINAL_h3_code_13Oct2026.R / H4_colrich_2panel_FINAL.R)
 # ==============================================================================
-# H3a, Supplementary Fig. 14: (a) AMF colonisation of the roots by qPCR
+# H3a, Supplementary Fig. 7: (a) AMF colonisation of the roots by qPCR
 # (ng AMF DNA / ng total DNA) and (b) AMF virtual-taxon (VT) richness per root
 # from the WP1 metabarcoding, hybrids against each of the three parental
 # groups; two-sided Wilcoxon rank-sum tests.
@@ -3717,7 +3742,7 @@ cat("Wrote", OUT, "\n")
 #                               (VT x sample table) and md (sample metadata:
 #                               sample_otu, group_chr, compartment)
 # Hybrid trees (field codes): H3, MH1, MH3, MH4, MH5, MH6, i.e. the six hybrids
-# classified by RNA genotyping (48; Supplementary Table 11). H4, MH7 and MH8 are
+# classified by RNA genotyping (48; Supplementary Table 8). H4, MH7 and MH8 are
 # excluded; MH9 (sample MH2_MH9 in the metabarcoding) is not one of the six.
 # No read floor is applied to the hybrid set.
 # MH6_pHFV_SOIL is labelled as root in confirm.csv and is reset to soil below.
@@ -3740,94 +3765,85 @@ confirm$compartment[confirm$sample_otu=="MH6_pHFV_SOIL"] <- "soil"
 
 ## ---- GROUPS
 
-## stem of a sample_otu, e.g. "MH3_pHFV_ROOT" -> "MH3", "H3_pHFV_ROOT" -> "H3"
-stem_otu <- function(x) sub("_.*","",x)
-
-## hybrid roots = the explicit list, root compartment, present in VT table
-.hyb <- confirm[confirm$analysis_set=="hybrid" & confirm$compartment=="root", ]
-hyb_root <- unique(.hyb$sample_otu[stem_otu(.hyb$sample_otu) %in% HYB_KEEP])
+## hybrid roots = the explicit list, root compartment, present in the VT table
+hy <- confirm[confirm$analysis_set == "hybrid" & confirm$compartment == "root", ]
+hyb_root <- unique(hy$sample_otu[sub("_.*", "", hy$sample_otu) %in% HYB_KEEP])
 hyb_root <- hyb_root[hyb_root %in% colnames(V) & grepl("_ROOT$", hyb_root)]
-cat("hybrid roots (explicit list):", length(hyb_root), "|", paste(hyb_root, collapse=", "), "\n")
+cat("hybrid roots:", length(hyb_root), "|", paste(hyb_root, collapse = ", "), "\n")
 
-S <- function(grp,comp) md$sample_otu[md$group_chr==grp & md$compartment==comp &
-                                        md$sample_otu %in% colnames(V) & !is.na(md$group_chr)]
-grps <- list("H. belmoreana\n(volcanic)"    = S("Hb-vol","root"),
-             "H. forsteriana\n(volcanic)"   = S("Hf-vol","root"),
-             "H. forsteriana\n(calcarenite)"= S("Hf-cal","root"),
-             "hybrid\n(volcanic)"           = hyb_root)
-GL <- names(grps); HYBX <- 4
+grp_levels <- c("Hb-vol", "Hf-vol", "Hf-cal", "hybrid")
+grp_fill   <- c("Hb-vol" = "#1b4332", "Hf-vol" = "#82a877", "Hf-cal" = "#c8b661", "hybrid" = "#8a63a8")
+x_labs <- c(expression(atop(italic("H. b"), "(volcanic)")),
+            expression(atop(italic("H. f"), "(volcanic)")),
+            expression(atop(italic("H. f"), "(calcarenite)")),
+            expression(atop("Hybrids", "(volcanic)")))
 
 ## ---- PLOTTING FUNCTIONS
 
-pal4 <- c("H. belmoreana\n(volcanic)"="#82a877","H. forsteriana\n(volcanic)"="#3f6e4b",
-          "H. forsteriana\n(calcarenite)"="#c8b661","hybrid\n(volcanic)"="#7d5ba6")
-theme_ee <- function(b=8) theme_classic(base_size=b, base_family="Helvetica") %+replace% theme(
-  axis.line=element_line(colour="grey35", linewidth=.3), axis.ticks=element_line(colour="grey35", linewidth=.3),
-  axis.ticks.length=unit(2.2,"pt"), axis.text.x=element_text(size=b-1, colour="grey15", face="italic", lineheight=.9, margin=margin(t=2)),
-  axis.text.y=element_text(size=b-0.5, colour="grey25"), axis.title.y=element_text(size=b+0.5, colour="grey10", angle=90, margin=margin(r=4)),
-  axis.title.x=element_blank(), plot.margin=margin(6,8,4,6), plot.tag=element_text(face="bold", size=10), legend.position="none")
-star <- function(p) ifelse(p<0.001,"***",ifelse(p<0.01,"**",ifelse(p<0.05,"*","ns")))
-half_violin <- function(df, yv, width=0.40) do.call(rbind, lapply(split(df, df$group), function(d){
-  if (nrow(d) < 3) return(NULL)
-  de <- density(d[[yv]], na.rm=TRUE, adjust=1.1, from=min(d[[yv]],na.rm=TRUE), to=max(d[[yv]],na.rm=TRUE))
-  xc <- match(d$group[1], GL); data.frame(x=xc+de$y/max(de$y)*width, y=de$x, grp=d$group[1]) }))
-panel <- function(df, yv, ylab, tag, pvals) {
-  df <- df[df$group %in% GL, ]; df$group <- factor(df$group, GL); df$xc <- as.integer(df$group)
-  hv <- half_violin(df, yv); yr <- range(df[[yv]], na.rm=TRUE); span <- diff(yr)
-  p <- ggplot(df, aes(xc, .data[[yv]]))
-  if (!is.null(hv)) p <- p + geom_polygon(data=hv, aes(x,y,group=grp,fill=grp), colour=NA, alpha=.30, inherit.aes=FALSE) + scale_fill_manual(values=pal4)
-  p <- p + geom_jitter(aes(x=xc-0.20, colour=group), width=.05, height=0, shape=16, size=.8, alpha=.5) +
-    geom_boxplot(aes(group=group, colour=group), width=.12, linewidth=.4, outlier.shape=NA, fill=NA) +
-    scale_colour_manual(values=pal4) + scale_x_continuous(breaks=1:4, labels=GL, limits=c(0.5,4.6)) +
-    labs(y=ylab, tag=tag) + theme_ee()
-  ytop <- yr[2]; yb <- ytop + span*c(0.10,0.22,0.34); present <- names(pvals)[names(pvals) %in% GL]
-  for (i in seq_along(present)) { xp <- which(GL==present[i]); yy <- yb[i]
-  p <- p + annotate("segment", x=xp, xend=HYBX, y=yy, yend=yy, colour="grey30", linewidth=.35) +
-    annotate("segment", x=xp, xend=xp, y=yy, yend=yy-span*0.02, colour="grey30", linewidth=.35) +
-    annotate("segment", x=HYBX, xend=HYBX, y=yy, yend=yy-span*0.02, colour="grey30", linewidth=.35) +
-    annotate("text", x=(xp+HYBX)/2, y=yy, label=star(pvals[present[i]]), vjust=-0.25, size=2.9, colour="grey10") }
-  p + coord_cartesian(ylim=c(yr[1], ytop+span*0.46), clip="off")
+theme_nee <- function(base = 11) theme_bw(base_size = base, base_family = "Helvetica") %+replace% theme(
+  panel.grid = element_blank(), panel.border = element_rect(fill = NA, colour = "grey30", linewidth = .4),
+  axis.ticks = element_line(colour = "grey30", linewidth = .3),
+  axis.text = element_text(colour = "grey20", size = base - 1),
+  axis.title = element_text(colour = "grey15", size = base),
+  plot.tag = element_text(face = "bold", size = base + 3), legend.position = "none")
+star <- function(p) ifelse(p < .001, "***", ifelse(p < .01, "**", ifelse(p < .05, "*", "ns")))
+
+## boxes with the individual roots; brackets compare hybrids with each parental
+## group (two-sided Wilcoxon rank-sum tests, uncorrected)
+panel <- function(d, ylab, tag) {
+  d <- d[is.finite(d$val), ]; d$group <- factor(d$group, grp_levels)
+  hyv <- d$val[d$group == "hybrid"]
+  pv <- sapply(grp_levels[1:3], function(g) wilcox.test(hyv, d$val[d$group == g])$p.value)
+  cat(sprintf("panel %s | n: %s | medians: %s | P vs hybrids: %s\n", tag,
+              paste(table(d$group), collapse = ", "),
+              paste(signif(tapply(d$val, d$group, median), 3), collapse = ", "),
+              paste(signif(pv, 3), collapse = ", ")))
+  ytop <- max(d$val); span <- diff(range(d$val)); yb <- ytop + span * c(.08, .19, .30)
+  g <- ggplot(d, aes(group, val, fill = group)) +
+    geom_boxplot(width = .55, outlier.shape = NA, alpha = .3, colour = "grey30", linewidth = .4) +
+    geom_jitter(shape = 21, colour = "black", stroke = .3, size = 1.8, width = .14, height = 0) +
+    scale_fill_manual(values = grp_fill) +
+    scale_x_discrete(labels = x_labs) +
+    labs(x = NULL, y = ylab, tag = tag) + theme_nee()
+  for (i in 1:3) g <- g +
+    annotate("segment", x = i, xend = 4, y = yb[i], yend = yb[i], colour = "grey30", linewidth = .35) +
+    annotate("text", x = (i + 4) / 2, y = yb[i], label = star(pv[i]), vjust = -.25, size = 3.4, colour = "grey10")
+  g + coord_cartesian(ylim = c(0, ytop + span * .40))
 }
 
 ## ---- (a) COLONISATION (qPCR)
 
-q <- as.data.frame(read_excel(path.expand(QPCR_FILE), sheet=1))
+q <- as.data.frame(read_excel(path.expand(QPCR_FILE), sheet = 1)); names(q) <- trimws(names(q))
 q <- q[grepl("root", tolower(q$compartment)), ]
-q$col <- suppressWarnings(as.numeric(q[["ng AMF DNA/ng total DNA"]]))
-q$stem <- toupper(trimws(as.character(q$sample_name)))
 sp <- tolower(q$species_collected); so <- tolower(q$soil_type)
-q$group <- ifelse(grepl("hybrid",sp) & q$stem %in% toupper(HYB_KEEP), "hybrid\n(volcanic)",
-                  ifelse(grepl("belmo",sp)&grepl("volcan",so), "H. belmoreana\n(volcanic)",
-                         ifelse(grepl("forster",sp)&grepl("volcan",so), "H. forsteriana\n(volcanic)",
-                                ifelse(grepl("forster",sp)&grepl("calcaren",so), "H. forsteriana\n(calcarenite)", NA))))
-qc <- q[!is.na(q$group)&!is.na(q$col), c("group","col")]
-pcol <- sapply(GL[-HYBX], function(g) wilcox.test(qc$col[qc$group=="hybrid\n(volcanic)"], qc$col[qc$group==g])$p.value); names(pcol)<-GL[-HYBX]
-pa <- panel(qc, "col", "AMF colonisation\n(ng AMF / ng total DNA)", "a", pcol)
+q$group <- ifelse(grepl("hybrid", sp) & toupper(trimws(q$sample_name)) %in% toupper(HYB_KEEP), "hybrid",
+           ifelse(grepl("belmo", sp)   & grepl("volcan", so),   "Hb-vol",
+           ifelse(grepl("forster", sp) & grepl("volcan", so),   "Hf-vol",
+           ifelse(grepl("forster", sp) & grepl("calcaren", so), "Hf-cal", NA))))
+d_col <- data.frame(group = q$group, val = suppressWarnings(as.numeric(q[["ng AMF DNA/ng total DNA"]])))
+d_col <- d_col[!is.na(d_col$group), ]
 
 ## ---- (b) VT RICHNESS
 
-rich <- function(mat) do.call(rbind, lapply(GL, function(g) data.frame(group=g, richness=colSums(mat[, grps[[g]], drop=FALSE] > 0))))
-rvt <- rich(V)
-pv_of <- function(d){ p<-sapply(GL[-HYBX], function(g) wilcox.test(d$richness[d$group=="hybrid\n(volcanic)"], d$richness[d$group==g])$p.value); names(p)<-GL[-HYBX]; p }
-pb <- panel(rvt, "richness", "VT richness per root", "b", pv_of(rvt))
+S <- function(g) md$sample_otu[md$group_chr == g & md$compartment == "root" &
+                                 md$sample_otu %in% colnames(V) & !is.na(md$group_chr)]
+sets <- list("Hb-vol" = S("Hb-vol"), "Hf-vol" = S("Hf-vol"), "Hf-cal" = S("Hf-cal"), "hybrid" = hyb_root)
+d_rich <- do.call(rbind, lapply(names(sets), function(g)
+  data.frame(group = g, val = colSums(V[, sets[[g]], drop = FALSE] > 0))))
 
 ## ---- OUTPUT
 
-ggsave(file.path(OUT,"SuppFig14_H3a_colonisation_richness.pdf"), pa | pb, width=7.4, height=4.0)
-
-cat("\n=== explicit hybrid list: H3, MH1, MH3, MH4, MH5, MH6 ===\n")
-for (g in GL) cat(sprintf("colonis %-30s median %.3f n=%d\n", gsub("\n"," ",g), median(qc$col[qc$group==g]), sum(qc$group==g)))
-for (g in GL) cat(sprintf("VT rich %-30s median %.0f n=%d\n", gsub("\n"," ",g), median(rvt$richness[rvt$group==g]), sum(rvt$group==g)))
-cat("P colonis:", paste(sprintf("%s=%.3g", gsub("\n"," ",names(pcol)), pcol), collapse=" | "), "\n")
-cat("P VT     :", paste(sprintf("%s=%.3g", gsub("\n"," ",names(pv_of(rvt))), pv_of(rvt)), collapse=" | "), "\n")
-cat("wrote SuppFig14_H3a_colonisation_richness.pdf\n")
+pa <- panel(d_col,  "Colonisation\n(AM fungal DNA / root DNA)", "a")
+pb <- panel(d_rich, "VT richness per root", "b")
+ggsave(file.path(OUT, "SuppFig7_H3a_colonisation_richness.pdf"), pa | pb, width = 9, height = 4.8)
+cat("wrote SuppFig7_H3a_colonisation_richness.pdf\n")
 
 
 # ==============================================================================
 # 51_amf_share_hybrids.R
 # (HPC: 295_amf_share_hybrids.R)
 # ==============================================================================
-# Supplementary Fig. 17. The three per-library measures of the H2b sampling
+# Supplementary Fig. 14. The three per-library measures of the H2b sampling
 # check (AMF orthologous groups and AMF accessions detected per palm transcript
 # detected, AMF reads per palm read) for parents and hybrid classes; each hybrid
 # class compared with the 19 parents by two-sided Mann-Whitney U tests
@@ -3846,11 +3862,16 @@ s[, cls := fifelse(group == "for_vol", "H. forsteriana, volcanic",
           fifelse(class == "F2 / BC1", "BC1", class))))]
 EXCL <- c("Sample_22", "Sample_30")
 s <- s[(flag == "ok" & group != "hybrid") | (group == "hybrid" & !sample %in% EXCL)]
-CLS <- c("H. forsteriana, volcanic", "H. forsteriana, calcarenite", "H. belmoreana, volcanic",
+CLS <- c("H. belmoreana, volcanic", "H. forsteriana, volcanic", "H. forsteriana, calcarenite",
          "F1", "BC1", "genotypes as H. forsteriana")
-COL <- c(`H. forsteriana, volcanic` = "#0F7BA2", `H. forsteriana, calcarenite` = "#E8A33D",
-         `H. belmoreana, volcanic` = "#8C2155", F1 = "#1B9E77", BC1 = "#7570B3",
-         `genotypes as H. forsteriana` = "grey60")
+SHOWN <- CLS[1:5]     # the two trees that genotype as H. forsteriana are not drawn
+COL <- c(`H. belmoreana, volcanic` = "#1b4332", `H. forsteriana, volcanic` = "#82a877",
+         `H. forsteriana, calcarenite` = "#c8b661", F1 = "#d46a9f", BC1 = "#8a63a8")
+X_LAB <- c(expression(atop(italic("H. b"), "(volcanic)")),
+           expression(atop(italic("H. f"), "(volcanic)")),
+           expression(atop(italic("H. f"), "(calcarenite)")),
+           expression(atop(F[1] ~ "hybrids", "(volcanic)")),
+           expression(atop("Backcrosses", "(volcanic)")))
 s[, cls := factor(cls, levels = CLS)]
 
 hp <- fread("22_host_counts/host_transcript_counts.tsv", colClasses = list(character = "transcript"))
@@ -3868,11 +3889,12 @@ d <- data.table(sample = libs,
 d <- merge(d, s[, .(sample, cls, group)], by = "sample")
 fwrite(d, file.path(OUT, "per_sample.tsv"), sep = "\t")
 
-MEAS <- c(og_detected_ratio = "AMF orthologous groups / palm genes detected",
-          detected_ratio    = "AMF accessions / palm genes detected",
-          read_ratio        = "AMF reads / palm reads")
-UNITS <- c(og_detected_ratio = "groups per palm gene", detected_ratio = "accessions per palm gene",
-           read_ratio = "AMF reads per palm read")
+MEAS <- c(read_ratio        = "AMF reads / palm reads",
+          detected_ratio    = "AMF accessions / palm transcripts detected",
+          og_detected_ratio = "AMF orthologous groups / palm transcripts detected")
+UNITS <- c(read_ratio        = "AM fungal reads per palm read",
+           detected_ratio    = "AM fungal accessions per palm transcript",
+           og_detected_ratio = "AM fungal orthologous groups per palm transcript")
 
 say("=== class means ===")
 print(d[, lapply(.SD, function(x) signif(mean(x), 3)), by = cls, .SDcols = names(MEAS)][order(cls)])
@@ -3893,26 +3915,25 @@ sig <- rbindlist(lapply(names(MEAS), function(v) rbindlist(lapply(c("F1", "BC1")
 }))))
 fwrite(sig, file.path(OUT, "significance.tsv"), sep = "\t")
 
+dp <- d[cls %in% SHOWN]; dp[, cls := factor(as.character(cls), levels = SHOWN)]
+sig_p <- copy(sig)[, cls := factor(as.character(cls), levels = SHOWN)]
 panels <- lapply(names(MEAS), function(v) {
-  ggplot(d, aes(cls, get(v), fill = cls)) +
-    geom_text(data = sig[variable == v], aes(x = cls, y = y, label = label),
+  set.seed(1)
+  ggplot(dp, aes(cls, get(v), fill = cls)) +
+    geom_boxplot(width = 0.55, outlier.shape = NA, alpha = 0.3, colour = "grey30", linewidth = 0.4) +
+    geom_jitter(shape = 21, colour = "black", stroke = 0.3, size = 2.2, width = 0.12, height = 0) +
+    geom_text(data = sig_p[variable == v], aes(x = cls, y = y, label = label),
               inherit.aes = FALSE, size = 3.6, colour = "grey15") +
-    geom_boxplot(width = 0.55, outlier.shape = NA, alpha = 0.35, linewidth = 0.35) +
-    geom_point(shape = 21, size = 2.2, colour = "grey20", stroke = 0.3,
-               position = position_jitter(width = 0.12, height = 0, seed = 1)) +
-    geom_text(data = d[group == "hybrid"], aes(label = sub("^Sample_", "", sample)),
-              size = 2.1, colour = "grey30", nudge_x = 0.26) +
     scale_fill_manual(values = COL, guide = "none") +
-    scale_y_continuous(expand = expansion(mult = c(0.08, 0.16))) +
-    scale_x_discrete(labels = function(x) gsub(", ", "\n", gsub(" as ", "\nas ", x))) +
-    labs(x = NULL, y = UNITS[[v]], subtitle = MEAS[[v]],
-         caption = if (v == names(MEAS)[3]) "Wilcoxon against the 19 parents: * p < 0.05, ** p < 0.01, *** p < 0.001" else NULL) +
+    scale_x_discrete(labels = X_LAB, drop = FALSE) +
+    scale_y_continuous(expand = expansion(mult = c(0.08, 0.12))) +
+    labs(x = NULL, y = UNITS[[v]]) +
     theme_classic(base_size = 10) +
-    theme(axis.text.x = element_text(size = 7, lineheight = 0.95),
-          axis.title.y = element_text(size = 8),
-          plot.subtitle = element_text(size = 8.5, colour = "grey25"))
+    theme(axis.text.x = element_text(size = 7, lineheight = 0.95, colour = "grey15"),
+          axis.title.y = element_text(size = 8))
 })
-ggsave(file.path(OUT, "A_amf_share_hybrids.pdf"), wrap_plots(panels, nrow = 1),
+ggsave(file.path(OUT, "A_amf_share_hybrids.pdf"),
+       wrap_plots(panels, nrow = 1) + plot_annotation(tag_levels = "a"),
        width = 13, height = 4.6, device = pdf)
 for (i in seq_along(MEAS))
   ggsave(file.path(OUT, sprintf("%s.pdf", names(MEAS)[i])), panels[[i]], width = 5, height = 4.4, device = pdf)
@@ -3931,8 +3952,9 @@ say(""); say("Wrote %s/", OUT)
 # either contrast are not classified. Counts in each class for the correlated
 # transcripts (206), the symbiosis-gene transcripts (27) and the rest; Fisher's
 # exact tests, with Cochran-Mantel-Haenszel by expression decile as a check.
-# Supplementary Table 12 and Supplementary Fig. 16a,b; the per-transcript calls
-# are read by the next step.
+# Supplementary Table 1; Supplementary Fig. 9a,b (the correlated transcripts)
+# and Supplementary Fig. 8 (the symbiosis-gene transcripts). The per-transcript
+# calls are read by the next step.
 
 suppressMessages({ library(data.table); library(DESeq2); library(ggplot2); library(ggrepel) })
 OUT <- "329_h3b_inheritance"; dir.create(OUT, showWarnings = FALSE)
@@ -4135,10 +4157,280 @@ say("Wrote %s/A_inheritance_symbiosis.pdf", OUT)
 
 
 # ==============================================================================
+# 52a_transgressive_tests.R
+# (HPC: 359_h3b_roger_tests.R)
+# ==============================================================================
+# H3b, palm. Refits the step-52 DESeq2 model unchanged and checks that it gives
+# 993 (F1) and 6,141 (BC1) transgressive transcripts. Then (1) tests whether the
+# backcross proportion is greater than the F1 proportion (one-sided Fisher's
+# exact test) and (2) counts, for each hybrid tree, the transcripts above the
+# highest or below the lowest of the 19 parental libraries, on DESeq2-normalised
+# counts and on VST (blind). Results: 24.7% vs 4.0%, odds ratio 7.89; per tree
+# 24.5-25.7% (BC1) and 12.0-15.0% (F1). Writes observed.tsv, read by 52c and 52e.
+
+suppressMessages({ library(data.table); library(DESeq2); library(matrixStats) })
+OUT <- "359_h3b_roger_tests"; dir.create(OUT, showWarnings = FALSE)
+ALPHA <- 0.05
+
+md <- fread("sample_metadata.tsv")
+g  <- fread("292_rna_genotypes/rna_genotypes.tsv")
+EXCL  <- c("Sample_22", "Sample_30", "Sample_24", "Sample_29")
+par_f <- md[flag == "ok" & group %in% c("for_vol", "for_cal"), sample]
+par_b <- md[flag == "ok" & group == "bel_vol", sample]
+F1s   <- g[class == "F1" & !sample %in% EXCL, sample]
+BC1s  <- g[class == "F2 / BC1" & !sample %in% EXCL, sample]
+stopifnot(length(par_f) == 13, length(par_b) == 6, length(F1s) == 3, length(BC1s) == 3)
+cd <- data.frame(row.names = c(par_f, par_b, F1s, BC1s),
+                 grp = factor(rep(c("for", "bel", "F1", "BC1"), c(13, 6, 3, 3)),
+                              levels = c("for", "bel", "F1", "BC1")))
+
+hp <- fread("22_host_counts/host_transcript_counts.tsv", colClasses = list(character = "transcript"))
+PC <- as.matrix(hp[, -1]); rownames(PC) <- hp$transcript; storage.mode(PC) <- "integer"
+dds <- DESeq(DESeqDataSetFromMatrix(PC[, rownames(cd)], cd, ~ grp), quiet = TRUE)
+keep136 <- rownames(readRDS("136_DE_canonical/dds_palm_species.rds"))
+
+rc <- function(a, b) {
+  r <- results(dds, contrast = c("grp", a, b), alpha = ALPHA)
+  data.table(id = rownames(r), lfc = r$log2FoldChange, padj = r$padj)
+}
+classify <- function(k) {
+  vf <- rc(k, "for"); vb <- rc(k, "bel")
+  d <- merge(vf[, .(id, lfc_for = lfc, padj_for = padj)],
+             vb[, .(id, lfc_bel = lfc, padj_bel = padj)], by = "id")
+  d <- d[id %in% keep136 & !is.na(padj_for) & !is.na(padj_bel)]
+  d[, `:=`(sf = padj_for < ALPHA, sb = padj_bel < ALPHA, uf = lfc_for > 0, ub = lfc_bel > 0)]
+  d[, transgressive := (sf & sb & uf & ub) | (sf & sb & !uf & !ub)]
+  d[, class := k]; d[]
+}
+D <- rbindlist(lapply(c("F1", "BC1"), classify))
+obs <- D[, .(n_classified = .N, n_transgressive = sum(transgressive)), by = class]
+obs[, pct := 100 * n_transgressive / n_classified]
+print(obs)
+stopifnot(obs[class == "F1", n_transgressive] == 993, obs[class == "BC1", n_transgressive] == 6141)
+fwrite(obs, file.path(OUT, "observed.tsv"), sep = "\t")
+
+## (1) is the BC1 proportion greater than the F1 proportion?
+b <- obs[class == "BC1"]; f <- obs[class == "F1"]
+tab <- matrix(c(b$n_transgressive, b$n_classified - b$n_transgressive,
+                f$n_transgressive, f$n_classified - f$n_transgressive), 2, byrow = TRUE,
+              dimnames = list(c("BC1", "F1"), c("transgressive", "not")))
+ft <- fisher.test(tab, alternative = "greater")
+print(tab); print(ft)
+fwrite(data.table(test = "Fisher exact, one-sided (BC1 > F1)",
+                  pct_BC1 = b$pct, pct_F1 = f$pct, odds_ratio = unname(ft$estimate),
+                  ci_low = ft$conf.int[1], p = ft$p.value),
+       file.path(OUT, "bc1_vs_f1.tsv"), sep = "\t")
+
+## (2) per tree, transcripts outside the range of all 19 parental libraries
+par <- c(par_f, par_b)
+SC <- list("normalised counts" = counts(dds, normalized = TRUE),
+           "VST" = assay(vst(dds, blind = TRUE)))
+pt <- rbindlist(lapply(names(SC), function(s) {
+  X <- SC[[s]]
+  rbindlist(lapply(c(F1s, BC1s), function(tr) {
+    k   <- if (tr %in% F1s) "F1" else "BC1"
+    ids <- D[class == k, id]
+    hi  <- rowMaxs(X[ids, par, drop = FALSE]); lo <- rowMins(X[ids, par, drop = FALSE])
+    x   <- X[ids, tr]
+    data.table(scale = s, tree = tr, class = k, n_transcripts = length(ids),
+               n_above = sum(x > hi), n_below = sum(x < lo))
+  }))
+}))
+pt[, n_outside := n_above + n_below][, pct_outside := 100 * n_outside / n_transcripts]
+print(pt)
+fwrite(pt, file.path(OUT, "per_tree_outside_parental_range.tsv"), sep = "\t")
+
+
+# ==============================================================================
+# 52b_transgressive_bootstrap.R
+# (HPC: 358_h3b_bootstrap.R)
+# ==============================================================================
+# Bootstrap over individuals: libraries resampled with replacement within each
+# of the four groups (13 for, 6 bel, 3 F1, 3 BC1), the step-52 DESeq2 model
+# refitted and transcripts reclassified. 1,000 replicates, run as a 50-job PBS
+# array (#PBS -J 1-50), 20 replicates per job; the job index is read from
+# PBS_ARRAY_INDEX. Writes one boot_NN.tsv per job.
+
+suppressMessages({ library(data.table); library(DESeq2) })
+OUT <- "358_h3b_bootstrap"; dir.create(OUT, showWarnings = FALSE)
+ALPHA <- 0.05; B <- 1000; NJOB <- 50
+job  <- as.integer(Sys.getenv("PBS_ARRAY_INDEX"))
+reps <- seq(job, B, by = NJOB)
+
+md <- fread("sample_metadata.tsv")
+g  <- fread("292_rna_genotypes/rna_genotypes.tsv")
+EXCL  <- c("Sample_22", "Sample_30", "Sample_24", "Sample_29")
+par_f <- md[flag == "ok" & group %in% c("for_vol", "for_cal"), sample]
+par_b <- md[flag == "ok" & group == "bel_vol", sample]
+F1s   <- g[class == "F1" & !sample %in% EXCL, sample]
+BC1s  <- g[class == "F2 / BC1" & !sample %in% EXCL, sample]
+stopifnot(length(par_f) == 13, length(par_b) == 6, length(F1s) == 3, length(BC1s) == 3)
+grp_of <- list("for" = par_f, bel = par_b, F1 = F1s, BC1 = BC1s)
+
+hp <- fread("22_host_counts/host_transcript_counts.tsv", colClasses = list(character = "transcript"))
+PC <- as.matrix(hp[, -1]); rownames(PC) <- hp$transcript; storage.mode(PC) <- "integer"
+keep136 <- rownames(readRDS("136_DE_canonical/dds_palm_species.rds"))
+
+rc <- function(dds, a, b) {
+  r <- results(dds, contrast = c("grp", a, b), alpha = ALPHA)
+  data.table(id = rownames(r), lfc = r$log2FoldChange, padj = r$padj)
+}
+classify <- function(dds, k) {
+  vf <- rc(dds, k, "for"); vb <- rc(dds, k, "bel")
+  d <- merge(vf[, .(id, lfc_for = lfc, padj_for = padj)],
+             vb[, .(id, lfc_bel = lfc, padj_bel = padj)], by = "id")
+  d <- d[id %in% keep136 & !is.na(padj_for) & !is.na(padj_bel)]
+  d[, `:=`(sf = padj_for < ALPHA, sb = padj_bel < ALPHA, uf = lfc_for > 0, ub = lfc_bel > 0)]
+  up <- d[sf & sb & uf & ub, .N]; down <- d[sf & sb & !uf & !ub, .N]
+  data.table(class = k, n_classified = nrow(d), n_up = up, n_down = down,
+             n_transgressive = up + down, pct = 100 * (up + down) / nrow(d))
+}
+
+res <- rbindlist(lapply(reps, function(r) {
+  set.seed(358000 + r)
+  draw <- lapply(grp_of, function(s) sample(s, length(s), replace = TRUE))
+  lib  <- unlist(draw, use.names = FALSE)
+  cd <- data.frame(row.names = paste0(lib, "_b", seq_along(lib)),
+                   grp = factor(rep(names(grp_of), lengths(draw)), levels = c("for", "bel", "F1", "BC1")))
+  M <- PC[, lib]; colnames(M) <- rownames(cd)
+  dds <- DESeq(DESeqDataSetFromMatrix(M, cd, ~ grp), quiet = TRUE)
+  out <- rbindlist(lapply(c("F1", "BC1"), function(k) classify(dds, k)))
+  out[, `:=`(rep = r, libraries = paste(lib, collapse = ","))]
+  cat("replicate", r, "done\n")
+  out
+}))
+fwrite(res, file.path(OUT, sprintf("boot_%02d.tsv", job)), sep = "\t")
+
+
+# ==============================================================================
+# 52c_bootstrap_summary.R
+# (HPC: 360_h3b_bootstrap_summary.R)
+# ==============================================================================
+# Distribution of the proportion of transgressive transcripts across the 1,000
+# bootstrap replicates (52b), with the observed values (52a). 95% intervals:
+# 24.4-34.7% (BC1), 4.5-19.7% (F1).
+
+suppressMessages({ library(data.table); library(ggplot2) })
+OUT <- "360_h3b_bootstrap_summary"; dir.create(OUT, showWarnings = FALSE)
+R <- rbindlist(lapply(list.files("358_h3b_bootstrap", "^boot_.*\\.tsv$", full.names = TRUE), fread))
+cat("replicates:", uniqueN(R$rep), "\n"); stopifnot(uniqueN(R$rep) == 1000)
+obs <- fread("359_h3b_roger_tests/observed.tsv")
+S <- R[, .(replicates = .N, median = median(pct), mean = mean(pct),
+           q2.5 = quantile(pct, 0.025), q97.5 = quantile(pct, 0.975),
+           min = min(pct), max = max(pct)), by = class]
+S <- merge(S, obs[, .(class, observed = pct)], by = "class")
+print(S)
+fwrite(S, file.path(OUT, "bootstrap_summary.tsv"), sep = "\t")
+fwrite(R, file.path(OUT, "bootstrap_replicates.tsv"), sep = "\t")
+R[, class := factor(class, c("F1", "BC1"))]; obs[, class := factor(class, c("F1", "BC1"))]
+p <- ggplot(R, aes(pct, fill = class)) +
+  geom_histogram(bins = 60, alpha = 0.7, position = "identity") +
+  geom_vline(data = obs, aes(xintercept = pct, colour = class), linetype = "dashed", linewidth = 0.5) +
+  scale_fill_manual(values = c(F1 = "#d46a9f", BC1 = "#8a63a8"), labels = c(F1 = "F1 hybrids", BC1 = "Backcrosses"), name = NULL) +
+  scale_colour_manual(values = c(F1 = "#d46a9f", BC1 = "#8a63a8"), guide = "none") +
+  labs(x = "Transgressive transcripts (%)", y = "Bootstrap replicates") +
+  theme_classic(base_size = 9) + theme(legend.position = "top")
+ggsave(file.path(OUT, "bootstrap_transgressive.pdf"), p, width = 4.5, height = 3.2, device = pdf)
+
+
+# ==============================================================================
+# 52d_transgressive_permutation.R
+# (HPC: 361_h3b_label_permutation.R)
+# ==============================================================================
+# Randomisation test: the 25 libraries shuffled among the four groups, keeping
+# group sizes (13, 6, 3, 3), the step-52 DESeq2 model refitted and the permuted
+# F1 and BC1 classes reclassified. 1,000 permutations, run as a 50-job PBS
+# array (#PBS -J 1-50), 20 per job; the job index is read from PBS_ARRAY_INDEX.
+
+suppressMessages({ library(data.table); library(DESeq2) })
+OUT <- "361_h3b_label_permutation"; dir.create(OUT, showWarnings = FALSE)
+ALPHA <- 0.05; NPERM <- 1000; NJOB <- 50
+job   <- as.integer(Sys.getenv("PBS_ARRAY_INDEX"))
+perms <- seq(job, NPERM, by = NJOB)
+
+md <- fread("sample_metadata.tsv")
+g  <- fread("292_rna_genotypes/rna_genotypes.tsv")
+EXCL  <- c("Sample_22", "Sample_30", "Sample_24", "Sample_29")
+par_f <- md[flag == "ok" & group %in% c("for_vol", "for_cal"), sample]
+par_b <- md[flag == "ok" & group == "bel_vol", sample]
+F1s   <- g[class == "F1" & !sample %in% EXCL, sample]
+BC1s  <- g[class == "F2 / BC1" & !sample %in% EXCL, sample]
+stopifnot(length(par_f) == 13, length(par_b) == 6, length(F1s) == 3, length(BC1s) == 3)
+libs <- c(par_f, par_b, F1s, BC1s)
+labs <- rep(c("for", "bel", "F1", "BC1"), c(13, 6, 3, 3))
+
+hp <- fread("22_host_counts/host_transcript_counts.tsv", colClasses = list(character = "transcript"))
+PC <- as.matrix(hp[, -1]); rownames(PC) <- hp$transcript; storage.mode(PC) <- "integer"
+PC <- PC[, libs]
+keep136 <- rownames(readRDS("136_DE_canonical/dds_palm_species.rds"))
+
+rc <- function(dds, a, b) {
+  r <- results(dds, contrast = c("grp", a, b), alpha = ALPHA)
+  data.table(id = rownames(r), lfc = r$log2FoldChange, padj = r$padj)
+}
+classify <- function(dds, k) {
+  vf <- rc(dds, k, "for"); vb <- rc(dds, k, "bel")
+  d <- merge(vf[, .(id, lfc_for = lfc, padj_for = padj)],
+             vb[, .(id, lfc_bel = lfc, padj_bel = padj)], by = "id")
+  d <- d[id %in% keep136 & !is.na(padj_for) & !is.na(padj_bel)]
+  d[, `:=`(sf = padj_for < ALPHA, sb = padj_bel < ALPHA, uf = lfc_for > 0, ub = lfc_bel > 0)]
+  up <- d[sf & sb & uf & ub, .N]; down <- d[sf & sb & !uf & !ub, .N]
+  data.table(class = k, n_classified = nrow(d), n_up = up, n_down = down,
+             n_transgressive = up + down, pct = 100 * (up + down) / nrow(d))
+}
+
+res <- rbindlist(lapply(perms, function(p) {
+  set.seed(361000 + p)
+  lp <- sample(labs)
+  cd <- data.frame(row.names = libs, grp = factor(lp, levels = c("for", "bel", "F1", "BC1")))
+  dds <- DESeq(DESeqDataSetFromMatrix(PC, cd, ~ grp), quiet = TRUE)
+  out <- rbindlist(lapply(c("F1", "BC1"), function(k) classify(dds, k)))
+  out[, `:=`(perm = p, labels = paste(lp, collapse = ","))]
+  cat("permutation", p, "done\n")
+  out
+}))
+fwrite(res, file.path(OUT, sprintf("perm_%02d.tsv", job)), sep = "\t")
+
+
+# ==============================================================================
+# 52e_permutation_summary.R
+# (HPC: 362_h3b_permutation_summary.R)
+# ==============================================================================
+# Permutation null for the proportion of transgressive transcripts (52d)
+# against the observed values (52a). One-sided P = (k + 1) / (N + 1), k being
+# the permutations at or above the observed proportion. Results: null median
+# 0.02% in both classes; P = 0.007 (F1, k = 6) and P = 0.002 (BC1, k = 1).
+
+suppressMessages({ library(data.table); library(ggplot2) })
+OUT <- "362_h3b_permutation_summary"; dir.create(OUT, showWarnings = FALSE)
+R <- rbindlist(lapply(list.files("361_h3b_label_permutation", "^perm_.*\\.tsv$", full.names = TRUE), fread))
+cat("permutations:", uniqueN(R$perm), "\n"); stopifnot(uniqueN(R$perm) == 1000)
+obs <- fread("359_h3b_roger_tests/observed.tsv")
+S <- merge(R[, .(permutations = .N, median = median(pct), q2.5 = quantile(pct, 0.025),
+                 q97.5 = quantile(pct, 0.975), max = max(pct)), by = class],
+           obs[, .(class, observed = pct)], by = "class")
+S[, k_at_or_above := sapply(seq_len(.N), function(i) R[class == S$class[i], sum(pct >= S$observed[i])])]
+S[, p := (k_at_or_above + 1) / (permutations + 1)]
+print(S)
+fwrite(S, file.path(OUT, "permutation_summary.tsv"), sep = "\t")
+fwrite(R, file.path(OUT, "permutation_replicates.tsv"), sep = "\t")
+R[, class := factor(class, c("F1", "BC1"))]; obs[, class := factor(class, c("F1", "BC1"))]
+p <- ggplot(R, aes(pct, fill = class)) +
+  geom_histogram(bins = 60, alpha = 0.7, position = "identity") +
+  geom_vline(data = obs, aes(xintercept = pct, colour = class), linetype = "dashed", linewidth = 0.5) +
+  scale_fill_manual(values = c(F1 = "#d46a9f", BC1 = "#8a63a8"), labels = c(F1 = "F1 hybrids", BC1 = "Backcrosses"), name = NULL) +
+  scale_colour_manual(values = c(F1 = "#d46a9f", BC1 = "#8a63a8"), guide = "none") +
+  labs(x = "Transgressive transcripts (%)", y = "Permutations") +
+  theme_classic(base_size = 9) + theme(legend.position = "top")
+ggsave(file.path(OUT, "permutation_transgressive.pdf"), p, width = 4.5, height = 3.2, device = pdf)
+
+
+# ==============================================================================
 # 53_toolkit_hybrids.R
 # (HPC: 319_toolkit_hybrids.R)
 # ==============================================================================
-# Supplementary Fig. 15. The 27 symbiosis-gene transcripts in F1 and backcross
+# Figure not in the paper (Supplementary Fig. 8 is drawn in 52). The 27
+# symbiosis-gene transcripts in F1 and backcross
 # hybrids, ordered by pathway position (Delaux et al. 2013; Pimprikar & Gutjahr
 # 2018): parent-species means (VST, 25 libraries) with the hybrid class mean,
 # filled where the previous step calls the transcript transgressive.
@@ -4291,7 +4583,7 @@ say(""); say("Wrote %s/A_toolkit_hybrids_deseq.pdf", OUT)
 # palm in the four-group model (poscounts size factors). Compared with the other
 # accessions passing the same selection filter (more than 25 reads in all 13
 # H. forsteriana libraries) and with all other testable accessions.
-# Supplementary Fig. 16c,d.
+# Supplementary Fig. 9c,d.
 
 suppressMessages({ library(data.table); library(DESeq2); library(ggplot2) })
 OUT <- "330_h3b_amf_outside_parents"; dir.create(OUT, showWarnings = FALSE)
@@ -4448,7 +4740,7 @@ say(""); say("Wrote %s/", OUT)
 # 55_pca_with_hybrids.R
 # (HPC: 293_pca_two_versions.R)
 # ==============================================================================
-# Supplementary Fig. 18. Palm and AMF ordinations of the 19 parents and the six
+# Not in the paper. Palm and AMF ordinations of the 19 parents and the six
 # hybrids together, as in the parental ordinations: palm, every transcript that
 # varies after VST (26,610); AMF, union accessions that vary after CLR (8,060).
 
@@ -4570,7 +4862,7 @@ say("Wrote %s/", OUT)
 # 57_library_table.R
 # (HPC: 348_sample_table.R)
 # ==============================================================================
-# Supplementary Table 8: one row per library. Raw read pairs (counted at lane
+# Supplementary Table 5: one row per library. Raw read pairs (counted at lane
 # merging), reads entering STAR after trimming, palm reads (Salmon mapped and
 # STAR uniquely mapped), palm transcripts detected (56), non-palm reads, reads
 # assigned to AMF (one line per read in the AMF hit tables of Stage 1, step 07)

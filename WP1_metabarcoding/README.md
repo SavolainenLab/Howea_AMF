@@ -7,7 +7,7 @@ Bioinformatic pipeline and R analysis for the metabarcoding of arbuscular mycorr
 **Operating systems**
 
 - Pipeline (Stages 0–5): Linux HPC with PBS Pro (Imperial College London).
-- Analysis (Stage 6): macOS, R 4.4.2. Also runs on Linux and Windows.
+- Analysis (Stages 6–7): macOS, R 4.4.2. Also runs on Linux and Windows.
 
 **Software dependencies**
 
@@ -15,7 +15,7 @@ Bioinformatic pipeline and R analysis for the metabarcoding of arbuscular mycorr
   - `env_lima_base.yml`: lima 2.13.0, samtools 1.6
   - `env_amf_pipeline.yml`: cutadapt 5.2, VSEARCH 2.29.1, ITSx 1.1.3, BLAST+ 2.16.0
   - `env_amf_lsu.yml`: MAFFT 7.526, RAxML-NG 2.0.2, EPA-ng 0.3.8, gappa 0.9.0, VSEARCH 2.31.0, FastTree 2.2.0
-- Analysis (R): dplyr, tidyr, readr, tibble, stringr, ggplot2, patchwork, ggrepel, readxl, vegan, permute, ape, phytools, adephylo, phylobase, ALDEx2.
+- Analysis (R): dplyr, tidyr, readr, tibble, stringr, ggplot2, patchwork, ggrepel, readxl, vegan, permute, ape, phytools, adephylo, phylobase, ALDEx2; for the site map also sf, terra and geodata.
 
 **Reference databases**
 
@@ -25,7 +25,7 @@ Bioinformatic pipeline and R analysis for the metabarcoding of arbuscular mycorr
 **Non-standard hardware**
 
 - Stages 0–4 need an HPC cluster.
-- Stages 5–6 run on a standard laptop.
+- Stages 5–7 run on a standard laptop. Stage 7 needs an internet connection.
 
 ## 2. Installation guide
 
@@ -49,7 +49,8 @@ Install the R packages:
 ```r
 install.packages(c("dplyr", "tidyr", "readr", "tibble", "stringr", "ggplot2",
                    "patchwork", "ggrepel", "readxl", "vegan", "permute",
-                   "ape", "phytools", "adephylo", "phylobase", "BiocManager"))
+                   "ape", "phytools", "adephylo", "phylobase", "sf", "terra", "geodata",
+                   "BiocManager"))
 BiocManager::install("ALDEx2")
 ```
 
@@ -61,6 +62,7 @@ Typical install time is under 30 minutes.
 
 - Raw HiFi reads: NCBI BioProject [PRJNA1562722](https://www.ncbi.nlm.nih.gov/bioproject/PRJNA1562722).
 - Processed inputs and the final analysis workspace (`LSUgated_setup.RData`): in `data/`.
+- qPCR measurements: `data/root_qPCR_reads_abund.xlsx` (roots) and `data/soil_qPCR.xlsx` (soils).
 
 **Pipeline** (`pipeline/`; run in order; HPC paths are relative to `$HOME/WP1`)
 
@@ -71,15 +73,20 @@ Typical install time is under 30 minutes.
 | 2 | `WP1_02_asv_table.sh` | ASV × sample table |
 | 3 | `WP1_03_taxonomy.sh` | Region extraction (ITSx); MaarjAM virtual-taxon assignment |
 | 4 | `WP1_04_lsu_placement.sh`, `WP1_04_lsu_classify.R` | LSU phylogenetic placement; AMF family and genus |
-| 5 | `WP1_05_feature_table_workspace.sh` | VT/LVT feature table, feature tree and analysis workspace; Supplementary Tables 1 and 6 |
+| 5 | `WP1_05_feature_table_workspace.sh` | VT/LVT feature table, feature tree and analysis workspace; ASV rows of Supplementary Table 4 |
 
 **Analysis** (`analysis/`)
 
 | Manuscript section | Script | Outputs |
 |---|---|---|
-| H1a–H1c | `WP1_06_H1a_H1c_analyses.R` | Figs 1d–f, 2 and 3; Supplementary Figs 1–5; Supplementary Tables 2–5 |
+| H1a–H1c; soils; sequencing depth | `WP1_06_H1a_H1c_analyses.R` | Figs 1d–f, 2 and 3; Supplementary Figs 1, 2 and 15–18; Supplementary Tables 6 and 9–11; VT columns of Supplementary Table 4 |
+| Sampling sites | `WP1_07_site_map.R` | Supplementary Fig. 11 |
 
 Set the working directory to this folder (`setwd("path/to/Howea_AMF/WP1_metabarcoding")`) and run the script; it reads its inputs from `data/`. It runs in a few minutes on a laptop.
+
+`WP1_07_site_map.R` downloads the surface geology (NSW Seamless Geology, Geological Survey of New South Wales, CC BY) and a coastline (GADM 4.1) when it runs, so it needs an internet connection.
+
+Hybrid colonisation and VT richness (Supplementary Fig. 7) use the data in this folder but are drawn in the WP2 analysis (step 50).
 
 ## 4. Citation and licence
 

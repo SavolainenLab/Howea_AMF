@@ -4,8 +4,8 @@
 # SCRIPTS FOR THE AMF METABARCODING ANALYSES IN BALDUCCI ET AL. (2026)
 #
 #
-# Article title: Sympatric palms rewire their partnership with mycorrhizal
-#                fungi
+# Article title: The role of mycorrhizal fungi in sympatric speciation in
+#                plants
 #
 # Authors (scripts): Marco G. Balducci
 #

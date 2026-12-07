@@ -43,7 +43,7 @@
 #          - VT richness against AM fungal reads per root             Supplementary Fig. 2
 #
 #   Colours. Figures that show the sample groups use one scheme throughout the
-#   paper (GRP_FILL, section 2): H. belmoreana dark green, H. forsteriana on
+#   paper (GRP_FILL, section 2): H. belmoreana blue, H. forsteriana on
 #   volcanic soil green, H. forsteriana on calcarenite gold, hybrids purple.
 #   Roots are filled circles with a black outline; soils are open circles in
 #   the group colour.
@@ -90,7 +90,7 @@ suppressPackageStartupMessages({
 SITE_COL <- "site_clean"
 
 # colours of the sample groups, used in every figure of the paper
-GRP_FILL <- c("Hb-vol" = "#1b4332", "Hf-vol" = "#82a877", "Hf-cal" = "#c8b661", "hybrid" = "#8a63a8")
+GRP_FILL <- c("Hb-vol" = "#2f6fb3", "Hf-vol" = "#82a877", "Hf-cal" = "#c8b661", "hybrid" = "#8a63a8")
 GRP_LAB  <- c(expression(italic("H. belmoreana") ~ "(volcanic)"),
               expression(italic("H. forsteriana") ~ "(volcanic)"),
               expression(italic("H. forsteriana") ~ "(calcarenite)"),
@@ -1335,8 +1335,8 @@ box2 <- function(d, ylab, tag, log = FALSE) {
   y_bar <- ytop * ifelse(log, 1.5, 1.07)
   y_txt <- ytop * ifelse(log, 2.0, 1.13)
   ggplot(d, aes(soil, val)) +
-    geom_boxplot(aes(group = soil), fill = SOIL_FILL[levels(d$soil)], width = .55, outlier.shape = NA,
-                 alpha = .3, colour = "grey30", linewidth = .4) +
+    geom_boxplot(aes(group = soil), fill = "white", width = .55, outlier.shape = NA,
+                 colour = "grey30", linewidth = .4) +
     geom_jitter(aes(colour = group), shape = 21, fill = "white", stroke = .9, size = 1.5,
                 width = .14, height = 0) +
     scale_colour_manual(values = GRP_FILL[grp_levels], breaks = grp_levels, labels = GRP_LAB[1:3]) +

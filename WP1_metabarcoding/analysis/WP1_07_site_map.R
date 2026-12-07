@@ -108,7 +108,7 @@ lab <- aggregate(cbind(x, y) ~ site, data = s, FUN = mean)
 
 draw_fill <- c("Volcanic (basalt)" = "#dfe9da", "Other sediments" = "grey90", "Calcarenite" = "#f0e7bf")  # drawing order
 geo_fill  <- draw_fill[c("Volcanic (basalt)", "Calcarenite", "Other sediments")]                           # legend order
-grp_fill <- c("Hb-vol" = "#1b4332", "Hf-vol" = "#82a877", "Hf-cal" = "#c8b661", "hybrid" = "#8a63a8")
+grp_fill <- c("Hb-vol" = "#2f6fb3", "Hf-vol" = "#82a877", "Hf-cal" = "#c8b661", "hybrid" = "#8a63a8")
 grp_lab  <- c(expression(italic("H. belmoreana") ~ "(volcanic)"),
               expression(italic("H. forsteriana") ~ "(volcanic)"),
               expression(italic("H. forsteriana") ~ "(calcarenite)"),

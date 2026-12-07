@@ -51,7 +51,7 @@ WP3_seedling_survival/
 **Reference databases**
 
 - MaarjAM SSU virtual-taxon type sequences (downloaded 18 March 2026); V18 AMF LSU database and backbone tree (Delavaux et al. 2024, commit `f4a0014`).
-- UniProt Glomeromycota proteins with UniRef90 decoys and the NCBI Taxonomy dump (3 March 2026); eggNOG 5.0.2; the *Howea forsteriana* reference transcriptome [citation].
+- UniProt Glomeromycota proteins with UniRef90 decoys and the NCBI Taxonomy dump (3 March 2026); eggNOG 5.0.2; the *Howea forsteriana* reference transcriptome (Osborne et al. 2019, *Molecular Biology and Evolution* 36, 2682–2697).
 
 **Non-standard hardware**
 
@@ -84,7 +84,28 @@ BiocManager::install(c("ALDEx2", "DESeq2", "edgeR", "tximport", "BiocParallel"))
 
 The WP2 command-line tools were run as HPC modules; versions are listed above. Typical install time is under 30 minutes.
 
-## 3. Instructions for use
+## 3. Demo
+
+The processed data in each part's `data/` folder are the demo dataset; no raw reads or HPC are needed.
+
+**Instructions**
+
+```r
+setwd("path/to/Howea_AMF/WP3_seedling_survival")
+source("WP3_01_seedling_survival.R")
+
+setwd("path/to/Howea_AMF/WP1_metabarcoding")
+source("analysis/WP1_06_H1a_H1c_analyses.R")
+```
+
+**Expected output**
+
+- WP3: the likelihood-ratio tests are printed to the console (seed source: χ² = 223.8, df = 1, P < 0.001) and `results/FigS10_seedling_survival.pdf` is written (Supplementary Fig. 10).
+- WP1: the PERMANOVA results are printed to the console (for example, the two palm species on volcanic soil: R² = 0.023, P = 0.001) and the figures and tables are written to `results/hypotheses_LSUgated/` (for example `Fig2_species_ordination.pdf`).
+
+**Expected run time** on a standard laptop: WP3, a few seconds; WP1, a few minutes.
+
+## 4. Instructions for use
 
 **Data**
 
@@ -111,9 +132,9 @@ The WP2 command-line tools were run as HPC modules; versions are listed above. T
 | Fig. 4; Supplementary Figs 3–9, 12–14, 19 and 20; Supplementary Tables 1, 5, 7, 8 and 12 | `WP2_dual_RNAseq/WP2_03_analysis.R` (the step for each item is listed in the [WP2 README](WP2_dual_RNAseq/README.md#manuscript-items)) |
 | Supplementary Fig. 10 (seedling survival) | `WP3_seedling_survival/WP3_01_seedling_survival.R` |
 
-Figures that show the sample groups use one colour scheme: *H. belmoreana* dark green (`#1b4332`), *H. forsteriana* on volcanic soil green (`#82a877`), *H. forsteriana* on calcarenite gold (`#c8b661`), hybrids purple (`#8a63a8`) and, where hybrid classes are separated, F1 hybrids pink (`#d46a9f`).
+Figures that show the sample groups use one colour scheme: *H. belmoreana* blue (`#2f6fb3`), *H. forsteriana* on volcanic soil green (`#82a877`), *H. forsteriana* on calcarenite gold (`#c8b661`), hybrids purple (`#8a63a8`) and, where hybrid classes are separated, F1 hybrids pink (`#d46a9f`).
 
-## 4. Citation and licence
+## 5. Citation and licence
 
 **Citation:** if you use the code or data in this repository, please cite the paper above and the archived release: Balducci, M. G. et al. (2026). Code and data for: The role of mycorrhizal fungi in sympatric speciation in plants. Zenodo. https://doi.org/10.5281/zenodo.24277188
 

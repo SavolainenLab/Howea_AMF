@@ -90,7 +90,7 @@
 #     57  library table (Supplementary Table 5)
 #
 #   Colours. Figures that show the sample groups use one scheme throughout the
-#   paper: H. belmoreana "#1b4332" (dark green), H. forsteriana on volcanic
+#   paper: H. belmoreana "#2f6fb3" (blue), H. forsteriana on volcanic
 #   soil "#82a877" (green), H. forsteriana on calcarenite "#c8b661" (gold),
 #   hybrids "#8a63a8" (purple) and, where hybrid classes are separated, F1
 #   hybrids "#d46a9f" (pink) and backcrosses "#8a63a8". Points are filled
@@ -1064,9 +1064,9 @@ fwrite(star_de, file.path(OUT, "per_category_de.tsv"), sep = "\t"); fwrite(star_
 C <- fish(long_dir, "set", FALSE); D <- fish(long_dir, "set", TRUE)
 for (n in c("A","B","C","D")) { x <- get(n); say("panel %s: %d categories, P = %.4f", n, x$n_cat, x$p) }
 
-## colours: grey for differentially expressed vs not; the two greens for the species
+## colours: grey for differentially expressed vs not; green and blue for the species
 FILL_DE  <- c(`Differentially expressed` = "grey35", `Not differentially expressed` = "grey85")
-FILL_DIR <- c(`Higher in H. forsteriana` = "#82a877", `Higher in H. belmoreana` = "#1b4332")
+FILL_DIR <- c(`Higher in H. forsteriana` = "#82a877", `Higher in H. belmoreana` = "#2f6fb3")
 LAB_DIR  <- c(`Higher in H. forsteriana` = expression("Higher in" ~ italic("H. forsteriana")),
               `Higher in H. belmoreana`  = expression("Higher in" ~ italic("H. belmoreana")))
 bars <- function(x, fill, ref, sub_txt, stars = NULL, labels = waiver()) {
@@ -1126,7 +1126,7 @@ OUT <- "320_palm_pca_h2a"; dir.create(OUT, showWarnings = FALSE)
 say <- function(...) cat(sprintf(...), "\n", sep = "")
 BIOL <- c("for_vol", "for_cal", "bel_vol")
 SHOW <- c("bel_vol", "for_vol", "for_cal")          # legend order
-COL <- c(bel_vol = "#1b4332", for_vol = "#82a877", for_cal = "#c8b661")
+COL <- c(bel_vol = "#2f6fb3", for_vol = "#82a877", for_cal = "#c8b661")
 LAB <- c(bel_vol = expression(italic("H. belmoreana")~", volcanic"),
          for_vol = expression(italic("H. forsteriana")~", volcanic"),
          for_cal = expression(italic("H. forsteriana")~", calcarenite"))
@@ -1450,7 +1450,7 @@ OUT <- "324_amf_pca_h2b"; dir.create(OUT, showWarnings = FALSE)
 say <- function(...) cat(sprintf(...), "\n", sep = "")
 BIOL <- c("for_vol", "for_cal", "bel_vol")
 SHOW <- c("bel_vol", "for_vol", "for_cal")          # legend order
-COL <- c(bel_vol = "#1b4332", for_vol = "#82a877", for_cal = "#c8b661")
+COL <- c(bel_vol = "#2f6fb3", for_vol = "#82a877", for_cal = "#c8b661")
 LAB <- c(bel_vol = expression(italic("H. belmoreana")~", volcanic"),
          for_vol = expression(italic("H. forsteriana")~", volcanic"),
          for_cal = expression(italic("H. forsteriana")~", calcarenite"))
@@ -2156,7 +2156,7 @@ GRP <- data.table(
   group  = c("bel_vol", "for_vol", "for_cal"),
   label  = c("H. belmoreana\nvolcanic", "H. forsteriana\nvolcanic",
              "H. forsteriana\ncalcarenite"),
-  colour = c("#1b4332", "#82a877", "#c8b661"))
+  colour = c("#2f6fb3", "#82a877", "#c8b661"))
 cols <- setNames(GRP$colour, GRP$label)
 
 say <- function(...) cat(sprintf(...), "\n", sep = "")
@@ -2273,13 +2273,14 @@ panels <- lapply(names(MEASURES), function(v) {
     scale_x_discrete(labels = function(z) parse(text = sprintf(
       "atop(italic('%s'), '(%s)')",
       sub("H. belmoreana", "H. b", sub("H. forsteriana", "H. f", sub("\n.*$", "", z))),
-      sub("^.*\n", "", z)))) +
+      sub("^volcanic$", "vol.", sub("^calcarenite$", "cal.", sub("^.*\n", "", z)))))) +
     scale_y_continuous(expand = expansion(mult = 0.12)) +
     labs(x = NULL, y = UNITS[[v]]) +
-    theme_bw(base_size = 10) +
+    theme_bw(base_size = 11) +
     theme(panel.grid = element_blank(),
-          axis.text.x = element_text(size = 7.5, lineheight = 0.95),
-          axis.title.y = element_text(size = 8),
+          axis.text.x = element_text(size = 11, lineheight = 0.95, colour = "grey15"),
+          axis.text.y = element_text(size = 10, colour = "grey15"),
+          axis.title.y = element_text(size = 11),
           plot.subtitle = element_text(size = 8, colour = "grey25",
                                        lineheight = 1.1))
 })
@@ -2292,7 +2293,7 @@ for (v in names(panels))
 
 comb <- wrap_plots(panels, nrow = 1) +
   plot_annotation(tag_levels = "a", theme = theme())
-ggsave(file.path(OUT, "A_amf_share.pdf"), comb, width = 10.5, height = 4.6,
+ggsave(file.path(OUT, "A_amf_share.pdf"), comb, width = 10.5, height = 4.8,
        device = pdf)
 
 say(""); say("Wrote %s/", OUT)
@@ -3053,7 +3054,7 @@ xu <- br[-1]; xl <- br[-length(br)]
 sv_fv <- 1 - c(0, c_fv[-length(c_fv)])
 sv_bv <- 1 - c(0, c_bv[-length(c_bv)])
 q95 <- c(quantile(abs(r_fv), .95), quantile(abs(r_bv), .95))
-col_f <- "#82a877"; col_b <- "#1b4332"      # H. forsteriana green, H. belmoreana dark green
+col_f <- "#82a877"; col_b <- "#2f6fb3"      # H. forsteriana green, H. belmoreana blue
 
 LWD <- 2.4
 leg <- as.expression(c(
@@ -3772,11 +3773,11 @@ hyb_root <- hyb_root[hyb_root %in% colnames(V) & grepl("_ROOT$", hyb_root)]
 cat("hybrid roots:", length(hyb_root), "|", paste(hyb_root, collapse = ", "), "\n")
 
 grp_levels <- c("Hb-vol", "Hf-vol", "Hf-cal", "hybrid")
-grp_fill   <- c("Hb-vol" = "#1b4332", "Hf-vol" = "#82a877", "Hf-cal" = "#c8b661", "hybrid" = "#8a63a8")
-x_labs <- c(expression(atop(italic("H. b"), "(volcanic)")),
-            expression(atop(italic("H. f"), "(volcanic)")),
-            expression(atop(italic("H. f"), "(calcarenite)")),
-            expression(atop("Hybrids", "(volcanic)")))
+grp_fill   <- c("Hb-vol" = "#2f6fb3", "Hf-vol" = "#82a877", "Hf-cal" = "#c8b661", "hybrid" = "#8a63a8")
+x_labs <- c(expression(atop(italic("H. b"), "(vol.)")),      # vol., volcanic soil; cal., calcarenite
+            expression(atop(italic("H. f"), "(vol.)")),
+            expression(atop(italic("H. f"), "(cal.)")),
+            expression(atop("Hybrids", "(vol.)")))
 
 ## ---- PLOTTING FUNCTIONS
 
@@ -3784,6 +3785,7 @@ theme_nee <- function(base = 11) theme_bw(base_size = base, base_family = "Helve
   panel.grid = element_blank(), panel.border = element_rect(fill = NA, colour = "grey30", linewidth = .4),
   axis.ticks = element_line(colour = "grey30", linewidth = .3),
   axis.text = element_text(colour = "grey20", size = base - 1),
+  axis.text.x = element_text(colour = "grey15", size = base, lineheight = 0.95),
   axis.title = element_text(colour = "grey15", size = base),
   plot.tag = element_text(face = "bold", size = base + 3), legend.position = "none")
 star <- function(p) ifelse(p < .001, "***", ifelse(p < .01, "**", ifelse(p < .05, "*", "ns")))
@@ -3865,13 +3867,15 @@ s <- s[(flag == "ok" & group != "hybrid") | (group == "hybrid" & !sample %in% EX
 CLS <- c("H. belmoreana, volcanic", "H. forsteriana, volcanic", "H. forsteriana, calcarenite",
          "F1", "BC1", "genotypes as H. forsteriana")
 SHOWN <- CLS[1:5]     # the two trees that genotype as H. forsteriana are not drawn
-COL <- c(`H. belmoreana, volcanic` = "#1b4332", `H. forsteriana, volcanic` = "#82a877",
+COL <- c(`H. belmoreana, volcanic` = "#2f6fb3", `H. forsteriana, volcanic` = "#82a877",
          `H. forsteriana, calcarenite` = "#c8b661", F1 = "#d46a9f", BC1 = "#8a63a8")
-X_LAB <- c(expression(atop(italic("H. b"), "(volcanic)")),
-           expression(atop(italic("H. f"), "(volcanic)")),
-           expression(atop(italic("H. f"), "(calcarenite)")),
-           expression(atop(F[1] ~ "hybrids", "(volcanic)")),
-           expression(atop("Backcrosses", "(volcanic)")))
+# short labels, defined in the figure legend: vol., volcanic soil; cal.,
+# calcarenite; F1, F1 hybrids; BC1, backcrosses
+X_LAB <- c(expression(atop(italic("H. b"), "(vol.)")),
+           expression(atop(italic("H. f"), "(vol.)")),
+           expression(atop(italic("H. f"), "(cal.)")),
+           expression(atop(F[1], "(vol.)")),
+           expression(atop(BC[1], "(vol.)")))
 s[, cls := factor(cls, levels = CLS)]
 
 hp <- fread("22_host_counts/host_transcript_counts.tsv", colClasses = list(character = "transcript"))
@@ -3928,13 +3932,14 @@ panels <- lapply(names(MEAS), function(v) {
     scale_x_discrete(labels = X_LAB, drop = FALSE) +
     scale_y_continuous(expand = expansion(mult = c(0.08, 0.12))) +
     labs(x = NULL, y = UNITS[[v]]) +
-    theme_classic(base_size = 10) +
-    theme(axis.text.x = element_text(size = 7, lineheight = 0.95, colour = "grey15"),
-          axis.title.y = element_text(size = 8))
+    theme_classic(base_size = 11) +
+    theme(axis.text.x = element_text(size = 11, lineheight = 0.95, colour = "grey15"),
+          axis.text.y = element_text(size = 10, colour = "grey15"),
+          axis.title.y = element_text(size = 11))
 })
 ggsave(file.path(OUT, "A_amf_share_hybrids.pdf"),
        wrap_plots(panels, nrow = 1) + plot_annotation(tag_levels = "a"),
-       width = 13, height = 4.6, device = pdf)
+       width = 11, height = 4.8, device = pdf)
 for (i in seq_along(MEAS))
   ggsave(file.path(OUT, sprintf("%s.pdf", names(MEAS)[i])), panels[[i]], width = 5, height = 4.4, device = pdf)
 say(""); say("Wrote %s/", OUT)
@@ -4093,7 +4098,7 @@ p <- ggplot(bg, aes(x, y)) +
             hjust = -0.04, vjust = 1.15, size = 2.6, lineheight = 0.95, colour = "grey15") +
   facet_grid(. ~ class, labeller = labeller(class = c(F1 = "F1", BC1 = "Backcross"))) +
   coord_fixed(xlim = c(-LIM, LIM), ylim = c(-LIM, LIM)) +
-  scale_fill_manual(values = c(up = "#B2182B", down = "#2166AC", not = "white"),
+  scale_fill_manual(values = c(up = "#B2182B", down = "#E69F00", not = "white"),
                     labels = c(up = "Significantly above both parents",
                                down = "Significantly below both parents",
                                not = "Not transgressive"), name = NULL, drop = FALSE) +
@@ -4138,7 +4143,7 @@ p2 <- ggplot(bg2, aes(x, y)) +
             hjust = -0.04, vjust = 1.15, size = 2.6, lineheight = 0.95, colour = "grey15") +
   facet_grid(. ~ class, labeller = labeller(class = c(F1 = "F1", BC1 = "Backcross"))) +
   coord_fixed(xlim = c(-LIM2, LIM2), ylim = c(-LIM2, LIM2)) +
-  scale_fill_manual(values = c(up = "#B2182B", down = "#2166AC", not = "white"),
+  scale_fill_manual(values = c(up = "#B2182B", down = "#E69F00", not = "white"),
                     labels = c(up = "Significantly above both parents",
                                down = "Significantly below both parents",
                                not = "Not transgressive"), name = NULL, drop = FALSE) +
@@ -4718,7 +4723,7 @@ p <- ggplot(bg, aes(x, y)) +
             hjust = -0.04, vjust = 1.15, size = 2.6, lineheight = 0.95, colour = "grey15") +
   facet_grid(. ~ class, labeller = labeller(class = c(F1 = "F1", BC1 = "Backcross"))) +
   coord_fixed(xlim = c(-LIM, LIM), ylim = c(-LIM, LIM)) +
-  scale_fill_manual(values = c(up = "#B2182B", down = "#2166AC", not = "white"),
+  scale_fill_manual(values = c(up = "#B2182B", down = "#E69F00", not = "white"),
                     labels = c(up = "Significantly above both parents",
                                down = "Significantly below both parents",
                                not = "Not outside both parents"), name = NULL, drop = FALSE) +

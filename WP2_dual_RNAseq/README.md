@@ -47,7 +47,7 @@ All jobs ran on the Imperial College London HPC (PBS Pro). Shell steps are PBS j
 
 Three steps produce figures that are not in the paper: 45 (correlograms of the 306 pairs), 53 (symbiosis-gene transcripts ordered by pathway position) and 55 (ordination of parents and hybrids). The re-pairing null at the end of step 43 is also not reported; the tests reported are steps 43b–43d.
 
-Figures that show the sample groups use the colour scheme given in the [repository README](../README.md#3-instructions-for-use).
+Figures that show the sample groups use the colour scheme given in the [repository README](../README.md#4-instructions-for-use).
 
 ## Input data
 

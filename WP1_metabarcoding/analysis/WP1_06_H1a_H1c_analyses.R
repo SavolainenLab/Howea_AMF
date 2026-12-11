@@ -73,7 +73,7 @@
 # or the data deposit) in data/; outputs written to results/hypotheses_LSUgated.
 WS_FILE   <- "data/LSUgated_setup.RData"        # analysis workspace (Stage 5)
 TREE_FILE <- "data/feature_tree_LSU.nwk"        # feature-level LSU tree (Stage 5f)
-QPCR_FILE <- "data/root_qPCR_reads_abund.xlsx"  # root qPCR (AMF and total DNA)
+QPCR_FILE <- "data/root_qPCR_reads_abund.xlsx"  # root qPCR (AMF and template DNA)
 SOIL_QPCR_FILE <- "data/soil_qPCR.xlsx"         # soil qPCR (AMF and template DNA)
 OUT_DIR   <- "results/hypotheses_LSUgated"
 
@@ -97,6 +97,19 @@ GRP_LAB  <- c(expression(italic("H. belmoreana") ~ "(volcanic)"),
               "Hybrid (volcanic)")
 SOIL_FILL <- c(Volcanic = "#82a877", Calcarenite = "#c8b661")
 sig_lab <- function(p) ifelse(p < .001, "***", ifelse(p < .01, "**", ifelse(p < .05, "*", "n.s.")))
+
+# qPCR axes: pg AM fungal DNA per ug DNA on a log10(x + 1) scale, which starts at
+# 0 (a plain log axis cannot). Ticks at 0, 10, 100, ...; no tick at 1, which sits
+# too close to 0. extra = 1 adds a tick above the power of ten at or above the
+# largest value; extra = -1 stops one below it.
+qpcr_trans <- scales::trans_new("qpcr_trans", function(x) log10(x + 1), function(y) 10^y - 1)
+qpcr_plain   <- function(b) sapply(b, function(z) format(z, scientific = FALSE, drop0trailing = TRUE, trim = TRUE))
+qpcr_hi <- function(v) ceiling(log10(max(v)))
+qpcr_ticks   <- function(v, extra = 0) c(0, 10^(1:(max(1, qpcr_hi(v)) + extra)))
+# a height above `top` (default: the top tick), as a fraction f of the axis length
+qpcr_up <- function(v, f, top = 10^qpcr_hi(v)) 10^(log10(top + 1) * (1 + f)) - 1
+qpcr_y  <- function(v, extra = 0) scale_y_continuous(trans = qpcr_trans, breaks = qpcr_ticks(v, extra), labels = qpcr_plain,
+                                                     expand = expansion(mult = c(.06, 0)))
 
 site_of <- function(meta) {
   if (!SITE_COL %in% names(meta))
@@ -826,7 +839,7 @@ pa_dens <- ggplot(sc, aes(CAP1, fill = soil, colour = soil)) +
 
 ## ---- panels b, c: colonisation and VT richness
 stats <- list()
-box2 <- function(dd, ylab, tag, name) {
+box2 <- function(dd, ylab, tag, name, log = FALSE) {
   dd <- dd[is.finite(dd$val), ]; dd$soil <- factor(dd$soil, c("Volcanic", "Calcarenite"))
   w <- wilcox.test(val ~ soil, data = dd)
   stats[[name]] <<- data.frame(measure = name, n_volcanic = sum(dd$soil == "Volcanic"), n_calcarenite = sum(dd$soil == "Calcarenite"),
@@ -835,14 +848,17 @@ box2 <- function(dd, ylab, tag, name) {
   cat(sprintf("panel %s: n = %d, %d | medians %.3g, %.3g | P = %.3g\n", tag, sum(dd$soil == "Volcanic"),
               sum(dd$soil == "Calcarenite"), median(dd$val[dd$soil == "Volcanic"]),
               median(dd$val[dd$soil == "Calcarenite"]), w$p.value))
-  ytop <- max(dd$val)                                   # bar sits above the highest point
+  ytop <- max(dd$val)                                   # bar sits above the highest point (top tick on the qPCR axis)
+  y_bar <- if (log) qpcr_up(dd$val, .07) else ytop * 1.07
+  y_txt <- if (log) qpcr_up(dd$val, .13) else ytop * 1.13
   ggplot(dd, aes(soil, val)) +
     geom_boxplot(aes(fill = soil), width = .55, outlier.shape = NA, alpha = .3, colour = "grey30", linewidth = .4) +
     geom_jitter(aes(fill = soil), shape = 21, colour = "black", stroke = .3, size = 1.8, width = .14, height = 0) +
     scale_fill_manual(values = SOIL_FILL) +
-    annotate("segment", x = 1, xend = 2, y = ytop * 1.07, yend = ytop * 1.07, colour = "grey30", linewidth = .4) +
-    annotate("text", x = 1.5, y = ytop * 1.13, label = sig_lab(w$p.value), size = 5, fontface = "bold") +
-    coord_cartesian(ylim = c(0, ytop * 1.2)) +
+    annotate("segment", x = 1, xend = 2, y = y_bar, yend = y_bar, colour = "grey30", linewidth = .4) +
+    annotate("text", x = 1.5, y = y_txt, label = sig_lab(w$p.value), size = 5, fontface = "bold") +
+    (if (log) list(qpcr_y(dd$val), coord_cartesian(ylim = c(0, qpcr_up(dd$val, .22))))
+     else     coord_cartesian(ylim = c(0, ytop * 1.2))) +
     labs(x = NULL, y = ylab, tag = tag) + th() + theme(legend.position = "none")
 }
 q <- as.data.frame(read_excel(path.expand(QPCR_FILE), sheet = 1)); names(q) <- trimws(names(q))
@@ -850,11 +866,13 @@ sp <- tolower(as.character(q$species_collected)); so <- tolower(as.character(q$s
 q$soil <- ifelse(grepl("forster", sp) & grepl("volcan", so), "Volcanic",
           ifelse(grepl("forster", sp) & grepl("calcaren", so), "Calcarenite", NA))
 q <- q[grepl("root", tolower(as.character(q$compartment))) & !is.na(q$soil), ]
-d_b <- data.frame(soil = q$soil, val = suppressWarnings(as.numeric(q[["ng AMF DNA/ng total DNA"]])))
+d_b <- data.frame(soil = q$soil,                                             # pg per ug root DNA
+                  val = suppressWarnings(as.numeric(q[["ng AMF DNA/ng template DNA"]])) * 1e6)
 d_c <- data.frame(soil = as.character(meta$soil), val = colSums(m > 0))
 
 set.seed(1)
-pb <- box2(d_b, "Colonisation\n(AM fungal DNA / root DNA)", "b", "colonisation")
+pb <- box2(d_b, expression(atop("Colonisation (pg AM fungal DNA", "per " * mu * "g root DNA)")),
+           "b", "colonisation", log = TRUE)
 pc <- box2(d_c, "VT richness per root", "c", "VT_richness")
 write.csv(do.call(rbind, stats), file.path(HYP_OUT, "H1c_colonisation_richness_stats.csv"), row.names = FALSE)
 
@@ -1311,7 +1329,7 @@ cat(sprintf("wrote H1c_retained_DA_volcano_LSUgated.pdf | %d VTs, %d significant
 # ==============================================================================
 # Volcanic soils (under H. belmoreana and H. forsteriana) against calcarenite
 # soils (under H. forsteriana). a, AM fungal DNA by qPCR, as pg AM fungal DNA
-# per ug soil DNA (log scale). b, VT richness per soil sample, for soils with
+# per ug soil DNA (log10(x + 1) axis). b, VT richness per soil sample, for soils with
 # at least 100 AM fungal reads. Two-sided Wilcoxon rank-sum tests. Soils are
 # open circles, coloured by the palm they were collected under.
 # Output: FigS1_soil_qPCR_richness.pdf
@@ -1324,7 +1342,6 @@ th <- function(base = 11) theme_nee(base) + theme(
 
 box2 <- function(d, ylab, tag, log = FALSE) {
   d <- d[is.finite(d$val), ]
-  if (log) d <- d[d$val > 0, ]
   d$soil  <- factor(d$soil, c("Volcanic", "Calcarenite"))
   d$group <- factor(d$group, grp_levels)
   w <- wilcox.test(val ~ soil, data = d)
@@ -1332,8 +1349,8 @@ box2 <- function(d, ylab, tag, log = FALSE) {
               sum(d$soil == "Volcanic"), sum(d$soil == "Calcarenite"),
               median(d$val[d$soil == "Volcanic"]), median(d$val[d$soil == "Calcarenite"]), w$p.value))
   ytop  <- max(d$val)                                  # bar sits above the highest point
-  y_bar <- ytop * ifelse(log, 1.5, 1.07)
-  y_txt <- ytop * ifelse(log, 2.0, 1.13)
+  y_bar <- if (log) qpcr_up(d$val, .07, top = ytop) else ytop * 1.07
+  y_txt <- if (log) qpcr_up(d$val, .13, top = ytop) else ytop * 1.13
   ggplot(d, aes(soil, val)) +
     geom_boxplot(aes(group = soil), fill = "white", width = .55, outlier.shape = NA,
                  colour = "grey30", linewidth = .4) +
@@ -1342,14 +1359,16 @@ box2 <- function(d, ylab, tag, log = FALSE) {
     scale_colour_manual(values = GRP_FILL[grp_levels], breaks = grp_levels, labels = GRP_LAB[1:3]) +
     annotate("segment", x = 1, xend = 2, y = y_bar, yend = y_bar, colour = "grey30", linewidth = .4) +
     annotate("text", x = 1.5, y = y_txt, label = sig_lab(w$p.value), size = 5, fontface = "bold") +
-    (if (log) scale_y_log10(limits = c(min(d$val) * 0.8, ytop * 2.8))
+    (if (log) list(qpcr_y(d$val, extra = -1),          # last tick is the one below the largest value
+                   coord_cartesian(ylim = c(0, qpcr_up(d$val, .22, top = ytop))))
      else     coord_cartesian(ylim = c(0, ytop * 1.2))) +
     labs(x = NULL, y = ylab, tag = tag) + th()
 }
 
 ## a: AM fungal DNA in soil (qPCR), soils of the parental palms only
 qs <- as.data.frame(read_excel(path.expand(SOIL_QPCR_FILE))); names(qs) <- trimws(names(qs))
-qs <- qs[tolower(trimws(qs$compartment)) == "soil" & qs$soil_type %in% c("Volcanic", "Calcarenite"), ]
+qs <- qs[tolower(trimws(qs$compartment)) == "soil" & qs$soil_type %in% c("Volcanic", "Calcarenite") &
+           !grepl("hybrid", qs$species_collected, ignore.case = TRUE), ]   # soils of the parental palms only
 da <- data.frame(soil  = qs$soil_type,
                  group = ifelse(qs$soil_type == "Calcarenite", "Hf-cal",
                          ifelse(grepl("belmo", qs$species_collected, TRUE), "Hb-vol", "Hf-vol")),
@@ -1363,7 +1382,7 @@ db  <- data.frame(soil = ifelse(ms$group_chr == "Hf-cal", "Calcarenite", "Volcan
 db  <- db[db$reads >= 100, ]
 
 set.seed(1)
-pa <- box2(da, expression("AM fungal DNA (pg per " * mu * "g soil DNA, log scale)"), "a", log = TRUE)
+pa <- box2(da, expression("AM fungal DNA (pg per " * mu * "g soil DNA)"), "a", log = TRUE)
 pb <- box2(db, "VT richness per soil sample", "b")
 fig <- (pa | pb) + plot_layout(guides = "collect") & theme(legend.position = "bottom")
 ggsave(file.path(HYP_OUT, "FigS1_soil_qPCR_richness.pdf"), fig, width = 8, height = 6)

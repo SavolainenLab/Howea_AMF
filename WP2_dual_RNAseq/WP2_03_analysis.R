@@ -3730,13 +3730,13 @@ cat("Wrote", OUT, "\n")
 # (source: FINAL_h3_code_13Oct2026.R / H4_colrich_2panel_FINAL.R)
 # ==============================================================================
 # H3a, Supplementary Fig. 7: (a) AMF colonisation of the roots by qPCR
-# (ng AMF DNA / ng total DNA) and (b) AMF virtual-taxon (VT) richness per root
+# (pg AMF DNA per ug root DNA, log10(x + 1) axis) and (b) AMF virtual-taxon (VT) richness per root
 # from the WP1 metabarcoding, hybrids against each of the three parental
 # groups; two-sided Wilcoxon rank-sum tests.
 # Inputs (WP1 data, in the project directory):
 #   root_qPCR_reads_abund.xlsx  qPCR results, one row per sample; columns used:
 #                               sample_name, compartment, species_collected,
-#                               soil_type, "ng AMF DNA/ng total DNA"
+#                               soil_type, "ng AMF DNA/ng template DNA"
 #   confirm.csv                 sample sheet; columns used: sample_otu,
 #                               analysis_set, compartment
 #   LSUgated_setup.RData        WP1 metabarcoding workspace; provides vt_amf
@@ -3790,9 +3790,22 @@ theme_nee <- function(base = 11) theme_bw(base_size = base, base_family = "Helve
   plot.tag = element_text(face = "bold", size = base + 3), legend.position = "none")
 star <- function(p) ifelse(p < .001, "***", ifelse(p < .01, "**", ifelse(p < .05, "*", "ns")))
 
+# qPCR axes: pg AM fungal DNA per ug DNA on a log10(x + 1) scale, which starts at
+# 0 (a plain log axis cannot). Ticks at 0, 10, 100, ...; no tick at 1, which sits
+# too close to 0. extra = 1 adds a tick above the power of ten at or above the
+# largest value; extra = -1 stops one below it.
+qpcr_trans <- scales::trans_new("qpcr_trans", function(x) log10(x + 1), function(y) 10^y - 1)
+qpcr_plain   <- function(b) sapply(b, function(z) format(z, scientific = FALSE, drop0trailing = TRUE, trim = TRUE))
+qpcr_hi <- function(v) ceiling(log10(max(v)))
+qpcr_ticks   <- function(v, extra = 0) c(0, 10^(1:(max(1, qpcr_hi(v)) + extra)))
+# a height above `top` (default: the top tick), as a fraction f of the axis length
+qpcr_up <- function(v, f, top = 10^qpcr_hi(v)) 10^(log10(top + 1) * (1 + f)) - 1
+qpcr_y  <- function(v, extra = 0) scale_y_continuous(trans = qpcr_trans, breaks = qpcr_ticks(v, extra), labels = qpcr_plain,
+                                                     expand = expansion(mult = c(.06, 0)))
+
 ## boxes with the individual roots; brackets compare hybrids with each parental
 ## group (two-sided Wilcoxon rank-sum tests, uncorrected)
-panel <- function(d, ylab, tag) {
+panel <- function(d, ylab, tag, log = FALSE) {
   d <- d[is.finite(d$val), ]; d$group <- factor(d$group, grp_levels)
   hyv <- d$val[d$group == "hybrid"]
   pv <- sapply(grp_levels[1:3], function(g) wilcox.test(hyv, d$val[d$group == g])$p.value)
@@ -3800,7 +3813,8 @@ panel <- function(d, ylab, tag) {
               paste(table(d$group), collapse = ", "),
               paste(signif(tapply(d$val, d$group, median), 3), collapse = ", "),
               paste(signif(pv, 3), collapse = ", ")))
-  ytop <- max(d$val); span <- diff(range(d$val)); yb <- ytop + span * c(.08, .19, .30)
+  ytop <- max(d$val); span <- diff(range(d$val))
+  yb <- if (log) qpcr_up(d$val, c(.06, .17, .28)) else ytop + span * c(.08, .19, .30)   # bracket heights
   g <- ggplot(d, aes(group, val, fill = group)) +
     geom_boxplot(width = .55, outlier.shape = NA, alpha = .3, colour = "grey30", linewidth = .4) +
     geom_jitter(shape = 21, colour = "black", stroke = .3, size = 1.8, width = .14, height = 0) +
@@ -3810,7 +3824,8 @@ panel <- function(d, ylab, tag) {
   for (i in 1:3) g <- g +
     annotate("segment", x = i, xend = 4, y = yb[i], yend = yb[i], colour = "grey30", linewidth = .35) +
     annotate("text", x = (i + 4) / 2, y = yb[i], label = star(pv[i]), vjust = -.25, size = 3.4, colour = "grey10")
-  g + coord_cartesian(ylim = c(0, ytop + span * .40))
+  if (log) g + qpcr_y(d$val, extra = 1) + coord_cartesian(ylim = c(0, qpcr_up(d$val, .38)))
+  else     g + coord_cartesian(ylim = c(0, ytop + span * .40))
 }
 
 ## ---- (a) COLONISATION (qPCR)
@@ -3822,7 +3837,8 @@ q$group <- ifelse(grepl("hybrid", sp) & toupper(trimws(q$sample_name)) %in% toup
            ifelse(grepl("belmo", sp)   & grepl("volcan", so),   "Hb-vol",
            ifelse(grepl("forster", sp) & grepl("volcan", so),   "Hf-vol",
            ifelse(grepl("forster", sp) & grepl("calcaren", so), "Hf-cal", NA))))
-d_col <- data.frame(group = q$group, val = suppressWarnings(as.numeric(q[["ng AMF DNA/ng total DNA"]])))
+d_col <- data.frame(group = q$group,                                         # pg per ug root DNA
+                    val = suppressWarnings(as.numeric(q[["ng AMF DNA/ng template DNA"]])) * 1e6)
 d_col <- d_col[!is.na(d_col$group), ]
 
 ## ---- (b) VT RICHNESS
@@ -3835,7 +3851,7 @@ d_rich <- do.call(rbind, lapply(names(sets), function(g)
 
 ## ---- OUTPUT
 
-pa <- panel(d_col,  "Colonisation\n(AM fungal DNA / root DNA)", "a")
+pa <- panel(d_col,  expression(atop("Colonisation (pg AM fungal DNA", "per " * mu * "g root DNA)")), "a", log = TRUE)
 pb <- panel(d_rich, "VT richness per root", "b")
 ggsave(file.path(OUT, "SuppFig7_H3a_colonisation_richness.pdf"), pa | pb, width = 9, height = 4.8)
 cat("wrote SuppFig7_H3a_colonisation_richness.pdf\n")

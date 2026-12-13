@@ -117,7 +117,7 @@ OUT=$BASE/addon_MH
 mkdir -p $OUT/00_raw $OUT/01_orient $OUT/02_filter $OUT/03_derep $OUT/logs
 
 FWD="TTGYTGCRGTTAAAAAGCTCG"            # NS31_Glo3
-REV="AACAAGTACCGTGAGGGAAAG"            # LSUmBr
+REV="AACAAGTACCGTGAGGGAAAG"            # conserved LSU sequence, not LSUmBr (see WP1_01, step 01)
 
 for C in ROOT SOIL; do
   S=${NAME}.${C}

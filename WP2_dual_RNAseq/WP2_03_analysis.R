@@ -2120,7 +2120,7 @@ p <- ggplot(d, aes(estimate, label_taxon)) +
   geom_point(shape = 21, size = 2.6, fill = "white", colour = "grey15", stroke = 0.6) +
   facet_grid(rank ~ contrast, scales = "free_y", space = "free_y", labeller = label_parsed) +
   scale_y_discrete(labels = function(x) parse(text = x)) +
-  labs(x = expression("mean"~log[2]~"fold change"), y = NULL) +
+  labs(x = expression(log[2]~"fold change"), y = NULL) +
   theme_bw(base_size = 10) +
   theme(panel.grid.minor = element_blank(), panel.grid.major.x = element_blank(),
         panel.grid.major.y = element_blank(), strip.background = element_blank(),
@@ -2305,7 +2305,7 @@ say(""); say("Wrote %s/", OUT)
 
 # Pearson correlations between palm and AMF expression across the 13
 # H. forsteriana libraries (both soils combined): variance-stabilised counts of
-# the 7,621 species-DE palm transcripts detected in all 13 libraries against
+# the 7,621 species-DE palm transcripts whose counts vary among the 13 libraries against
 # centred log-ratio counts (pseudocount 0.5) of the 1,954 AMF accessions with
 # more than 25 reads in all 13 libraries; 14,891,434 pairs, BH correction,
 # adjusted P < 0.05 (|r| >= 0.946): 306 pairs of 206 palm transcripts and 176

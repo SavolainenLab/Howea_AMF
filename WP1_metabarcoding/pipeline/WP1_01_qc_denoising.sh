@@ -50,11 +50,17 @@
 # 01_orient.pbs
 # ==============================================================================
 # Array job (one task per FASTQ in 00_raw). cutadapt searches for the forward
-# primer NS31_Glo3 and the reverse primer LSUmBr, reverse-complements reads
-# that are in the opposite orientation (--revcomp), removes the primers and
-# everything outside them (including the unclipped root/soil barcodes from
-# 00f), and keeps only reads in which a primer was found (--discard-untrimmed)
-# and whose trimmed length is 2,000-3,000 bp. Maximum error rate 0.2.
+# primer NS31_Glo3 and for a conserved LSU sequence (REV below), reverse-
+# complements reads that are in the opposite orientation (--revcomp), and keeps
+# only reads in which one of the two was found (--discard-untrimmed) and whose
+# trimmed length is 2,000-3,000 bp. Maximum error rate 0.2.
+#
+# cutadapt removes one match per read. In almost all reads this is the forward
+# primer, which is removed with everything 5' of it (including the unclipped
+# root/soil barcodes from 00f). The reverse primer LSUmBr is not trimmed and
+# remains at the 3' end of the reads and of the ASVs. In a few reads the match
+# removed is the LSU sequence instead: these reads are cut about 350 bp into
+# the LSU and keep the barcode and forward primer (39 ASVs).
 
 #!/bin/bash
 #PBS -l walltime=06:00:00
@@ -75,10 +81,11 @@ mkdir -p $OUTDIR
 source $HOME/miniforge3/etc/profile.d/conda.sh
 conda activate amf_pipeline
 
-# Primers from Kolarikova et al. 2021
-# NS31_Glo3 (forward)
+# Forward primer NS31_Glo3 (Kolarikova et al. 2021)
 FWD="TTGYTGCRGTTAAAAAGCTCG"
-# LSUmBr (reverse) - provided as reverse complement for cutadapt -a
+# Conserved LSU sequence about 350 bp into the LSU, given to cutadapt -a. It is
+# not the reverse primer LSUmBr (Kruger et al. 2009), which lies about 500 bp
+# further 3' and is left on the reads (see above).
 REV="AACAAGTACCGTGAGGGAAAG"
 
 # Get file for this array index

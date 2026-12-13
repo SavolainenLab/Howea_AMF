@@ -63,6 +63,7 @@ Typical install time is under 30 minutes.
 - Raw HiFi reads: NCBI BioProject [PRJNA1562722](https://www.ncbi.nlm.nih.gov/bioproject/PRJNA1562722).
 - Processed inputs and the final analysis workspace (`LSUgated_setup.RData`): in `data/`.
 - qPCR measurements: `data/root_qPCR_reads_abund.xlsx` (roots) and `data/soil_qPCR.xlsx` (soils).
+- Samples not analysed in the paper: the raw reads, the ASV table and `data/metadata_with_latlong_clean.tsv` also include soil from 15 sites without palms (samples C1–C8 and V1–V7; group `nopalm`). No roots were collected at these sites, so their root-tagged files contain only stray reads.
 
 **Pipeline** (`pipeline/`; run in order; HPC paths are relative to `$HOME/WP1`)
 
